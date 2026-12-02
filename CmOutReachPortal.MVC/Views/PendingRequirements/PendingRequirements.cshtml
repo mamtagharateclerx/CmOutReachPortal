@@ -1,0 +1,3024 @@
+﻿@{
+    ViewBag.Title = "PendingRequirements";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<script nonce="@Html.ScriptWithNonce()">
+    var antiForgeryHeaderToken = { __RequestVerificationToken: $('#__AjaxAntiForgeryForm input[name=__RequestVerificationToken]').val() };
+</script>
+<div id="__AjaxAntiForgeryForm">@Html.AntiForgeryToken()</div>
+@* <script nonce="@Html.ScriptWithNonce()" src="~/js/outreachattribute.js"></script> *@
+<style>
+    .file-block {
+        display: flex;
+    }
+
+        .file-block .name {
+            max-width: 219px;
+            width: 100%;
+            white-space: nowrap;
+            display: inline-block;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            vertical-align: middle;
+        }
+
+    span.file-delete.c1 {
+        margin-left: 14px;
+    }
+
+    .div-disabled {
+        pointer-events: none;
+        opacity: 1.2;
+    }
+
+    #accordionAck .datepicker {
+        z-index: 9999 !important;
+    }
+</style>
+<!--<div class="body_bg"></div>-->
+<div id="__AjaxAntiForgeryForm">@Html.AntiForgeryToken()</div>
+
+<div class="headerWrapper py-0 row align-items-center headerWrapperSmall px-5 text-white bg-success">
+    <div class="col-auto py-3 border-right transparent-border px-4">
+        <div class="d-flex align-items-center text-white ">
+            <a id="backtoentities" style="cursor:pointer;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24.354" height="15" viewBox="0 0 24.354 19.393">
+                    <path d="M9.7,107.5l1.575,1.575-7.008,7.008H24.354v2.227H4.263l7.008,7.008L9.7,126.892,0,117.2Z" transform="translate(0 -107.5)" fill="#fff" />
+                </svg>
+            </a>
+            <div class="pl-3">
+                <span class="Regular font-14">Pending </span>
+                <br><span class="Light d-block font-14 Bold">Requirement</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-auto border-right transparent-border px-4">
+        <label for="" class="text-capitalize d-block mb-0 Regular font-14"> @ViewData["OurReference"] </label>
+        <span class="font-15 Bold" id="SpDisplayID"> </span>
+        <input type="hidden" id="SpintCaseID" />
+        <input type="hidden" id="SpEntityStatusID" />
+    </div>
+    <div class="col-auto border-right transparent-border px-4">
+        <label for="" class="text-capitalize d-block mb-0 Regular font-14"> Name </label>
+        <span class="font-14 Bold" id="SpLegalName"></span>
+    </div>
+    @*<div class="col-auto  px-4">
+        <label for="" class="text-capitalize d-block mb-0 Regular font-14 FundDetails">  Fund Details &nbsp;<i class="fa fa-info-circle"></i></label>
+        <span class="font-14 Bold"></span>
+    </div>*@
+    <div class="col-auto ml-auto d-none"> <a href="javascript:void(0)" class="toggle-accordion active text-white font-14" accordion-id="#accordion"></a> </div>
+</div>
+
+<section class="fullWrapper mainBody px-5 py-4 ">
+    <div class="customPage mb-5 pb-3">
+        <div class="accordion bg-white rounded accordionStyle" id="accordionExample">
+        </div>
+
+        <!-- Acknowledgement & Signature Section -->
+        <div class="accordion bg-white rounded accordionStyle mt-3" id="accordionAck">
+            <div class="card">
+                <div class="card-header bg-white" id="headingAck">
+                    <h2 class="mb-0">
+                        <button type="button" class="tableRow btn btn-link" data-toggle="collapse" data-target="#collapseAck">
+                            <i class="fa fa-chevron-circle-up"></i>
+                            <span class="accordionHead">Acknowledgement and Signature</span>
+                        </button>
+                    </h2>
+                </div>
+                <div id="collapseAck" class="collapse show" aria-labelledby="headingAck" data-parent="#accordionAck">
+                    <div class="card-body">
+                        <div class="custom-control custom-checkbox mb-3">
+                            <input type="checkbox" class="custom-control-input" id="ackCheckbox">
+                            <label class="custom-control-label Regular font-12" for="ackCheckbox">
+                                I hereby certify, to the best of my knowledge, that the information provided above is complete and correct.
+                                I agree to notify of any change to the information above during the term of engagement hereunder.
+                            </label>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label class="font-12 Regular">Title</label>
+                                    <input type="text" id="ackTitle" class="form-control font-12" placeholder="Enter Title" />
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label class="font-12 Regular">Name</label>
+                                    <input type="text" id="ackName" class="form-control font-12" placeholder="Enter Name" />
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label class="font-12 Regular">Date</label>
+                                    <input type="text" id="ackDate" class="form-control font-12" placeholder="DD-MMM-YYYY" autocomplete="off"
+                                           data-provide="datepicker" data-date-format="dd-M-yyyy" data-date-autoclose="true" data-date-today-highlight="true" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mt-2 pt-2 border-top">
+                            <button type="button" class="btn btn-success py-2 px-4 shadow-none font-12 text-uppercase" id="btnPreview" disabled>
+                                <span id="btnPreviewText">Preview</span>
+                                <span id="btnPreviewLoader" class="spinner-border spinner-border-sm ml-1" role="status" aria-hidden="true" style="display:none;"></span>
+                            </button>
+                            <div>
+                                <button type="button" class="btn btn-success py-2 px-4 shadow-none font-12 text-uppercase mr-2" id="btnAckSubmit">Submit</button>
+                                <button type="button" class="btn btn-outline-success py-2 px-4 shadow-none font-12 text-uppercase" id="btnAckSave" >
+                                    <span id="btnAckSaveText">Save</span>
+                                    <span id="btnAckSaveLoader" class="spinner-border spinner-border-sm ml-1" role="status" aria-hidden="true" style="display:none;"></span>
+                                </button>
+                                <button type="button" class="btn btn-success py-2 px-4 shadow-none ml-2 font-12 text-uppercase" id="btnSendForSignature" disabled>Send for Signature</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="pageLoad" class="pageLoad" style="display:none"> <span class="Iconload"> </span> </div>  @* added by swati *@
+    </div>
+</section>
+
+<div class="btnWraperFixed p-3 text-center Regular bg-white shadow">
+    <button type="button" class="btn btn-outline-success py-2 px-4 shadow-none font-12 text-uppercase" id="btnSave" style="display:none;">Save</button>
+    @*<button type="button" class="btn btn-success py-2 px-4 shadow-none ml-2 font-12 text-uppercase" id="btnNext">Next</button>*@
+    <button type="button" class="btn btn-success py-2 px-4 shadow-none ml-2 font-12 text-uppercase" id="btnNext" style="display:none;">Submit</button>
+</div>
+
+<!-- Electronic submit Modal Start here-->
+<div class="modal fade" id="eSubmitModal" tabindex="-1" role="dialog" aria-labelledby="" aria-hidden="true" data-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+        <div class="modal-content border-0 shadow ">
+            <div class="modal-header align-items-center ">
+                <h5 class="modal-title Bold text-dark" id=""> <span class="font-16 pl-2">E-Submit</span></h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close" id="EsubmitClose">
+                    <span aria-hidden="true" class="font-28">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body p-4 bg-light">
+                <div id="div_esubmiterrorMsg" class="alert alert-danger font-12 Regular alert-dismissible fade" role="alert" style="display:none;">
+                    <span id="div_esubmiterrorMsgtxt"></span>
+                    @*<button type="button" class="close p-2 pr-3 " data-dismiss="alert" aria-label="Close" style="outline: none;">
+                            <span aria-hidden="true">×</span>
+                        </button>*@
+                </div>
+
+                <div class="accordion accordionStyle shadow-sm rounded mb-0" id="accordionModal">
+                    <div class="card">
+                        <div class="card-header" id="headingOne1">
+                            <h2 class="mb-0">
+                                <button type="button" class="btn btn-link " data-toggle="collapse" data-target="#collapseOne1">
+                                    <i class="fa fa-chevron-circle-up"></i> Electronic Submission Declaration
+                                </button>
+                                <span class="font-12">(Please scroll through to accept declaration)</span>
+                            </h2>
+
+                        </div>
+                        <div id="collapseOne1" class="collapse show" aria-labelledby="headingOne1" data-parent="#accordionModal">
+                            <div class="card-body border-0 position-relative">
+                                <div class="contentScroll mb-4">
+                                    <div id="ElectronicSubmissionDeclaration"></div>
+                                    <div class="custom-control custom-checkbox mt-3 ml-1">
+                                        <input type="checkbox" class="custom-control-input" id="customCheck" name="example1">
+                                        @*<label class="custom-control-label Regular" for="customCheck">I agree with above declaration</label>*@
+                                        <label class="custom-control-label Regular" for="customCheck">
+                                            <b>
+                                                I Agree With The Above Declaration And I Certify That The Information I Am Providing Is Complete And
+                                                Accurate In All Respects.
+                                            </b>
+                                        </label>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card" style="display:none;">
+                        <div class="card-header" id="headingTwo1">
+                            <h2 class="mb-0">
+                                <button type="button" class="btn btn-link collapsed " data-toggle="collapse" data-target="#collapseTwo1">
+                                    <i class="fa fa-chevron-circle-down"></i> Electronic Recipient Statement
+                                </button>
+                            </h2>
+                        </div>
+                        <div id="collapseTwo1" class="collapse" aria-labelledby="headingTwo1" data-parent="#accordionModal">
+                            <div class="card-body border-0 position-relative">
+                                <div class="contentScroll mb-4">
+                                    <div id="ElectronicRecipientStatement"></div>
+
+                                </div>
+                                <div class="custom-control custom-checkbox mb-2">
+                                    <input type="checkbox" class="custom-control-input" id="customCheck1" name="example1">
+                                    <label class="custom-control-label Regular" for="customCheck1">I give consent to receiving a reciient statement electronically</label>
+                                </div>
+                                <div class="custom-control custom-checkbox" style="display:none;">
+                                    <input type="checkbox" class="custom-control-input" id="customCheck2" name="example1">
+                                    <label class="custom-control-label Regular" for="customCheck2"> I do not give consent to receing recipient statement electronically</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-right mt-3">
+                    <button type="button" class="btn btn-success text-uppercase Regular font-12 px-4 py-2" id="btnmodelnext" disabled>Next</button>
+                </div>
+            </div>
+            @*<div class="modal-footer justify-content-center">
+                </div>*@
+        </div>
+    </div>
+</div>
+<!--Electronic submit Modal end here-->
+<!--Electronic Statement Signature Modal Start here-->
+<div class="modal fade" id="electronicStatementModal" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered " role="document">
+        <div class="modal-content border-0 shadow w-75 m-auto">
+            <div class="modal-header align-items-center ">
+                <a href="javascript:void(0);" data-dismiss="modal">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24.354" height="15" viewBox="0 0 24.354 19.393">
+                        <path d="M9.7,107.5l1.575,1.575-7.008,7.008H24.354v2.227H4.263l7.008,7.008L9.7,126.892,0,117.2Z" transform="translate(0 -107.5)" fill="#055A60" />
+                    </svg>
+                </a>  <h5 class="modal-title Bold text-generic" id="">
+                    <span class="font-16 pl-2 d-flex line-height-normal">Electronic Statement</span>
+                </h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true" class="font-28">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body p-4 p-4 bg-light-1">
+                <div class="bg-white shadow-sm rounded p-4">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                <label class="Regular font-13 mb-1"> Signed By </label>
+                                <input type="text" class="form-control font-13" id="txtsignedby">
+                                <span class="invalid-feedback font-13 text-left" style="display:none;" id="txtsignedbyerror">Name can not be empty</span>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="form-group dateCss ">
+                                <label class="Regular font-13 mb-1"> Date </label>
+                                <input type="text" class="form-control font-13" placeholder="dd/mm/yy"
+                                       value="" id="DisplaySignedDate" autocomplete="off" readonly>
+
+                                <input type="text" class="form-control font-13 input-datepicker" placeholder="dd/mm/yy"
+                                       value="" id="SignedDate" autocomplete="off" readonly style="display:none;">
+                                <span class="invalid-feedback font-13 text-left" style="display:none;" id="SignedDateerror">
+                                    Date cannot be empty
+                                </span>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="custom-control custom-checkbox">
+                                <input type="checkbox" class="custom-control-input" id="accepted" name="accept">
+                                <label class="custom-control-label Regular font-13" for="accepted">
+                                    Please confirm your acceptance
+                                    @*Please tick to confirm your acceptance of the Electronic Submission Declaration*@
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="text-right mt-3">
+                    <button type="button" class="btn btn-success px-4 py-2 text-uppercase font-12 Regular" id="btnsubmit">Submit Electronically</button>
+
+                </div>
+            </div>
+            <!--<div class="modal-footer justify-content-center">-->
+            <!--        <button type="button" class="btn btn-secondary px-4 py-2 text-uppercase font-11 Regular" data-dismiss="modal">Back</button>-->
+            <!--</div>-->
+        </div>
+    </div>
+</div>
+<!--Electronic Statement Signature Modal end here-->
+
+<div class="modal modal_outer right_modal fade" id="chatHistoryModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel2" data-backdrop="static">
+    <div class="modal-dialog" role="document">
+        @*<form method="post" id="get_quote_frm">*@
+        <div class="modal-content ">
+
+            <div class="modal-header">
+
+                <h5 class="modal-title  text-dark" id="">
+                    <span class="font-16 Bold pl-2 d-flex line-height-normal" id="chrequirementname"></span>
+                    <span class="text-black-50 font-12 d-block  pl-2" id="chdatedisplay"></span>
+                </h5>
+
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body chatBg p-4">
+                <ul id="chat">
+                </ul>
+            </div>
+
+            <div class="modal-footer justify-content-center" style="display:none;">
+
+
+                <div class="typeMessage input-group">
+                    <!--                        <input id="btn-input" type="text" class="form-control input-sm" placeholder="Type your message here..." />-->
+
+
+                    <textarea placeholder="Type your message" class="form-control font-12 rounded" rows="1"></textarea>
+
+                    <button class="btn btn-success px-4 font-12 Regular text-uppercase" id="btn-chat">
+                        Send
+                    </button>
+
+                </div>
+
+                <!--        <button type="button" class="btn btn-secondary px-4 py-2 text-uppercase font-11 Regular" data-dismiss="modal">Back</button>-->
+                <!--        <button type="button" class="btn btn-generic px-4 py-2 text-uppercase font-12 Regular">Submit Electronically</button>-->
+            </div>
+
+
+        </div>
+        @*</form>*@
+    </div>
+</div>
+
+@*<div class="modal modal_outer right_modal fade w_430" id="ModalFundDetails" tabindex="-1" role="dialog" data-backdrop="static">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title text-dark text-uppercase" id=""> Fund Details</h5>
+                <div>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"> <span aria-hidden="true" class="font-28">&times;</span> </button>
+                </div>
+            </div>
+            <div class="modal-body p-4">
+
+                <div class="tabularView shadow-none mt-0 pt-2">
+                    <table class="table table-fixed custom_table m-0 w-100" id="tblFundData">
+                        <thead class="text-nowrap">
+                            <tr>
+                                <th>Fund Name</th>
+                                <th>Commitment</th>
+                                <th>Commitment Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>*@
+
+@*<span class="copyRights text-black-50 font-12">&copy; Compliance Manager <span id="CurrentYear"></span> version V 1.7 </span>*@
+@*<span class="copyRights text-black-50 font-12">Powered by &copy; <span class="text-primary"> @CmOutReachPortal.MVC.Helper.AssemblyCopyright() </span> Version @CmOutReachPortal.MVC.Helper.CurrentVersion()</span>*@
+
+<input type="hidden" id="hdndeleteFileDocId" />
+<input type="hidden" id="hdndeleteFileReID" />
+<input type="hidden" id="hdndeleteFileName" />
+<input type="hidden" id="hdnwithAttributeRequest" />
+<input type="hidden" id="hdnEntityStatus" />
+
+@*confirmation pop up starts*@
+<div class="modal confirmationModal fade " tabindex="-1" role="dialog" id="confirmationModal">
+    <div class="modal-dialog modal-dialog-centered modal-sm" role="document">
+        <div class="modal-content border-0 rounded shadow">
+            <div class="modal-content rounded">
+                @*<h5 class="modal-title text-generic text-uppercase" id="">
+                        <span class="font-14 Bold d-flex line-height-normal">Confirmation</span>
+                    </h5>*@
+                <div class="modal-header border-0 " id="Successok" style="position:absolute; right:0; z-index:91;">
+                    <button id="btnCloseConfirmation" type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body ">
+                    <div class="modal-body">
+                        <p>Please click 'Yes' to confirm deletion.</p>
+                    </div>
+                    <div class="modal-footer border-0 pt-1">
+                        <button type="button" id="btnYes" class="btn btn-generic text-uppercase Regular px-3 py-1 font-12">Yes</button>
+                        <button type="button" id="btnNo" class="btn btn-outline-generic btn-outline-gray px-3 py-1 text-uppercase font-12 Regular" data-dismiss="modal">No</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@*confirmation pop up starts*@
+
+@*success error pop up starts*@
+@* <div class="modal fade " id="alertpopupsuccess" tabindex="-1" role="dialog" aria-labelledby="" aria-hidden="true">
+    <div class="modal-dialog notificationModal modal-dialog-centered modal-sm" role="document">
+        <div class="modal-content rounded">
+            <div class="modal-header border-0 " id="Successok" style="position:absolute; right:0; z-index:91;">
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <div class="modal-body p-5 text-success text-center" id="alertpopupbodysuccess">
+            </div>
+
+        </div>
+    </div>
+</div> *@
+<div class="modal fade" id="alertpopupsuccess" tabindex="-1"
+     role="dialog" aria-labelledby="alertpopupsuccessLabel" aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered modal-sm" role="document">
+        <div class="modal-content rounded">
+
+            <div class="modal-header border-0 justify-content-end">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+
+            <div class="modal-body p-5 text-success text-center"
+                 id="alertpopupbodysuccess">
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@* Send for Signature confirmation modal *@
+<div class="modal fade" id="modalSendForSignature" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm" role="document">
+        <div class="modal-content rounded">
+            <div class="modal-header border-0 justify-content-end">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body px-4 pb-2 text-center">
+                <p class="font-13">Are you sure you want to send this document for signature?</p>
+            </div>
+            <div class="modal-footer border-0 justify-content-center pb-4">
+                <button type="button" class="btn btn-success font-12 px-4" id="btnConfirmSendSignature">Yes</button>
+                <button type="button" class="btn btn-outline-secondary font-12 px-4" data-dismiss="modal">No</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="alertpopuperror" tabindex="-1" role="dialog" aria-labelledby="" aria-hidden="true">
+    <div class="modal-dialog notificationModal modal-dialog-centered modal-sm" role="document">
+        <div class="modal-content rounded">
+            <div class="modal-header border-0 " id="Errorok" style="position:absolute; right:0; z-index:91;">
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <div class="modal-body p-5 text-danger text-center" id="alertpopupbodyerror">
+            </div>
+        </div>
+    </div>
+</div>
+@*pop up ends*@
+
+
+<!-- The Modal modalSuccessful Start -->
+<div class="modal fade" id="modalSuccessful" data-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered modal-sm" style="min-width: 400px;">
+        <div class="modal-content  border-0 shadow w-75 m-auto">
+
+            <!-- Modal Header -->
+            <div class="modal-header border-0" id="modelsubmitclose">
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+
+            <!-- Modal body -->
+            <div class="modal-body text-center pb-5">
+                <i class="fa fa-check-circle fa-5x text-success"></i>
+
+                <h3 class="text-dark mt-3 Bold mb-0">Thank You!</h3>
+                <p class="font-14">Data submitted successfully.</p>
+
+            </div>
+
+            <!-- Modal footer -->
+            <!--
+                  <div class="modal-footer border-0 justify-content-center pt-0 pb-4"	>
+                    <button type="button" class="btn btn-outline-primary font-14  btn-md" onclick="window.location.href='data_setup.html';">Add New Table</button>
+                    <button type="button" class="btn btn-primary btn-md font-14 ml-3" onclick="window.location.href='create_dataset.html';">Create Dataset</button>
+                  </div>
+            -->
+        </div>
+    </div>
+</div>
+<!-- The Modal modalSuccessful End -->
+<!--Details View Modal Start Here	-->
+<div class="modal modal_outer right_modal fade w_430" id="detailViewModal" tabindex="-1" role="dialog" aria-labelledby="" data-backdrop="static">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content ">
+            <div class="modal-header">
+                <h5 class="modal-title text-dark text-uppercase" id=""> <span class="font-15 Bold pl-2 d-flex line-height-normal"> Requirement Details </span> </h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"> <span aria-hidden="true">&times;</span> </button>
+            </div>
+            <div class="modal-body p-4 ">
+                <div class="">
+                    <div class="row font-12 mb-3 border-bottom mx-0 pb-3">
+                        <div class="col-md-12 mb-3">
+                            <div class="row">
+                                <div class="col pl-0">
+                                    <label for="" class="d-block mb-0 font-13">Name</label>
+                                    <span class="Bold text-dark font-15" id="spnRequestName"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <label for="" class="text-generic Bold font-15">Requirement Description</label>
+                    <div class="bg-light-2 rounded p-3 font-13">
+                        <strong class="d-block Bold mb-1 text-dark">Requirement details</strong>
+                        <div id="spnRequirementdetails"></div>
+                        <strong class="d-block Bold mt-4  mb-1 text-dark"> Acceptable documents:</strong>
+                        <div id="spnAcceptableDocuments"></div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+<!--Details View Modal End Here	-->
+@*   div signoff  start here   *@   
+
+<div class="modal fade" id="DivSignoff" tabindex="-1" role="dialog"
+     aria-labelledby="DivSignoffLabel">
+
+    <div class="modal-dialog modal-dialog-centered modal-sm" role="document">
+        <div class="modal-content rounded">
+
+            <div class="modal-header border-0">
+                <h5 class="modal-title" id="DivSignoffLabel">Signoff Errors</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+
+            <div class="modal-body p-4 text-center" id="DivSignoffbody">
+                <table class="table table-sm table-bordered" id="tblSignoff">
+                    <thead class="thead-light">
+                        <tr>
+                            <th>Requirement Name</th>
+                            <th>Error Details</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- dynamically append rows here -->
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+@*   div signoff  end here   *@ 
+
+    <div id="detailsModal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="detailsModalLabel" aria-hidden="true" data-backdrop="static" data-keyboard="false">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable" role="document">
+        <div class="modal-content">
+            <!-- Content will be loaded here by AJAX -->
+        </div>
+    </div>
+</div>
+<div class="modal modal_outer right_modal  fade w_50" id="AddDetailsModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel2">
+</div>
+
+<div class="modal modal_outer right_modal  fade w_50" id="EditPartyDetailsModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel2">
+</div>
+
+
+@*<script nonce="@Html.ScriptWithNonce()" src="~/js/custom.js"></script>*@
+<script nonce="@Html.ScriptWithNonce()">
+      var SaveCaptureData = [];
+        var fnDropdownChngList = [];
+      var isDocuSignApplicable = '@(ViewData["IsDocuSignApplicable"] ?? "yes")';
+
+      function applyDocuSignUi() {
+          try {
+              if (isDocuSignApplicable && isDocuSignApplicable.toLowerCase() !== 'yes') {
+                  // Hide acknowledgement accordion and DocuSign controls
+                  $('#accordionAck').hide();
+                  $('#btnSendForSignature, #btnAckSave, #btnAckSubmit, #btnPreview').hide();
+                  // Enable bottom Save button for non-DocuSign flow (keep ack save flow untouched)
+                  $('#btnSave').show().prop('disabled', false);
+                  // Show Next (Submit) when using bottom Save
+                  $('#btnNext').show().prop('disabled', false);
+                  // Disable inputs inside acknowledgement section
+                  $('#collapseAck').find('input, select, textarea, button').prop('disabled', true);
+              }
+          } catch (e) { console.warn('applyDocuSignUi failed', e); }
+      }
+      var fnblurChngList = [];
+      var ackSavedSuccessfully = false;
+      var previewClickedSuccessfully = false;
+          var SaveCaptureData = [];
+          var fnblurChngList = [];
+          var ackSavedSuccessfully = false;
+          var previewClickedSuccessfully = false;
+          var isvalidate=true;
+        
+          function togglePreviewBtn() {
+              var checked = $('#ackCheckbox').is(':checked');
+              var date = $('#ackDate').val().trim();
+              var name = $('#ackName').val().trim();
+              var title = $('#ackTitle').val().trim();
+              var canSave = checked && date && name && title;
+              $('#btnAckSave').prop('disabled', !canSave || ackSavedSuccessfully);
+              $('#btnPreview').prop('disabled', !ackSavedSuccessfully);
+          }
+
+          function onAckFieldChanged() {
+              ackSavedSuccessfully = false;
+              previewClickedSuccessfully = false;
+              $('#btnSendForSignature').prop('disabled', true);
+              togglePreviewBtn();
+          }
+
+    /*  var CallingFromAttachment=false;*/
+    $(document).ready(function () {
+        var CallingFromAttachment=false;
+        applyDocuSignUi();
+         var cYear = new Date().getFullYear();
+         $('#CurrentYear').text(cYear);
+
+             $(document).on('show.bs.modal', '.modal', function (event) {
+
+
+
+                 var zIndex = 1040 + (10 * $('.modal:visible').length);
+                 $(this).css('z-index', zIndex);
+                 setTimeout(function () {
+                     $('.modal-backdrop').not('.modal-stack').css('z-index', zIndex - 1).addClass('modal-stack');
+                 }, 0);
+             });
+
+             try {
+                 $(".contentScroll").mCustomScrollbar({
+                     theme: "dark"
+                 });
+             } catch (e) { console.warn('mCustomScrollbar init failed:', e); }
+
+             try { Initializedatepicker(); } catch (e) { console.warn('Initializedatepicker failed:', e); }
+
+    $('#ackDate').on('changeDate', function () {
+                 setTimeout(onAckFieldChanged, 50);
+             }).on('click', function (e) {
+                 $('body').addClass('openDatepicker');
+                 e.stopPropagation();
+             });
+
+             $(document).on('click', function (event) {
+                 if (!$(event.target).closest('#ackDate').length) {
+                     $('body').removeClass('openDatepicker');
+                 }
+             });
+
+             $('#ackCheckbox').on('change', onAckFieldChanged);
+             $('#ackName, #ackTitle').on('input', onAckFieldChanged);
+
+             LoadData();
+
+             var incorrectfileuploaded = 0;
+             var intTextLimitExceeded = 0;
+             var formData1 = new FormData();
+             const dt = new DataTransfer(); // Permet de manipuler les fichiers de l'input file
+             $(".attachment").on('change', function (e) {
+                 //
+                 CallingFromAttachment=true;
+                 $("#pageLoad").show();
+                 SaveSubmitDetails(0, '', '',CallingFromAttachment);
+                 var id1 = '';
+                 id1 = $(this)[0].id;
+                 var id = '';
+                 id = id1.replace("fileupload_", '');
+                 var fileblockid = '';
+                 var ik = 0;
+                 var inncnt = 0;
+
+                 var browsedFiles = this.files.length;
+                 var existingtotalfiles = $('#files-names_' + id + ' > span').length;
+                 var combinedTotalFile = browsedFiles + existingtotalfiles;
+
+                 //alert(browsedFiles + '-' + existingtotalfiles + '-' +combinedTotalFile);
+                 if (combinedTotalFile > 5) {
+                     $("#pageLoad").fadeOut();
+                     $('#alertpopuperror').modal('show');
+                     $('#alertpopupbodyerror').empty();
+                     $('#alertpopupbodyerror').append("Maximum 5 files per requirement are allowed!");
+                     setTimeout(function () {
+                         // call Errorok
+                         $('#Errorok').click();
+                     }, 3000);
+                     return false;
+                 }
+                 else {
+                 for (var i = 0; i < this.files.length; i++) {
+
+                     var totalBytes = '';
+                     totalBytes = this.files[i].size;
+                     var filename = '';
+                     filename = this.files[i].name;
+                     var extension = '';
+                     extension = filename.substr((filename.lastIndexOf('.') + 1)).toLowerCase();
+
+                     var _size = '';
+                     if (totalBytes > 1000000) {
+                         _size = Math.floor(totalBytes / 1000000);
+                     }
+
+                     //// Check uploaded file size ,must be less than 30 MB
+                     if (parseFloat(_size) > 30) {
+                         $("#pageLoad").fadeOut();
+                         $('#alertpopuperror').modal('show');
+                         $('#alertpopupbodyerror').empty();
+                         $('#alertpopupbodyerror').append("The file size exceeded the limit. Please upload the file up to 30 MB only");
+                         inncnt = inncnt + 1;
+                         setTimeout(function () {
+                             // call Errorok
+                             $('#Errorok').click();
+                         }, 3000);
+
+                         return false;
+                     }
+
+                     //// Check for valid file extensions
+                     if ($.inArray(extension, ['pdf', 'zip', 'doc', 'txt', 'xlsx', 'xls', 'docx', 'jpeg','jpg']) == -1) {
+                         $("#pageLoad").fadeOut();
+                         $('#alertpopuperror').modal('show');
+                         $('#alertpopupbodyerror').empty();
+                         $('#alertpopupbodyerror').append("Only zip, pdf, doc, docx, xlsx, txt, jpeg , jpg files allowed!");
+                         inncnt = inncnt + 1;
+                         setTimeout(function () {
+                             // call Errorok
+                             $('#Errorok').click();
+                         }, 3000);
+                         return false;
+                     }
+                     };
+                     //alert(inncnt);
+                     if (inncnt == 0) {
+                         for (var i = 0; i < this.files.length; i++) {
+                             while (ik != -1) {
+                                 if ($("#fileblock_" + id + "_" + ik).length == 0) {
+                                     fileblockid = "fileblock_" + id + "_" + ik;
+                                     break;
+                                 }
+                                 ik++;
+                             }
+
+                             var fname = this.files.item(i).name;
+                             if (fname.length > 35) { fname = fname.substring(0, 35) + '...'; }
+
+                             var html1 = '<span class="file-block" id="' + fileblockid + '">'
+                                 + ' <span class="name font-weight-normal pr-4 font-12" data-toggle="tooltip" title="' + this.files.item(i).name + '">' +
+                                 fname + '</span><span class="file-delete c1" data-blockid ="' + fileblockid + '" data-documentname ="' + this.files.item(i).name
+                                 + '" style="cursor:pointer;">  <img src="images/x-button.svg" data-toggle="tooltip" title="Delete File" /> </span>';
+
+                             $("#files-names_" + id).append(html1);
+                             $("#files-area_" + id).show();
+
+                             var filename = this.files.item(i).name;
+                             var extension = filename.substr((filename.lastIndexOf('.') + 1)).toLowerCase();
+
+                             if (extension == 'pdf' || extension == "zip" || extension == "doc" || extension == "txt"
+                                 || extension == "xlsx" || extension == "xls" || extension == "docx"
+                                 || extension == "jpeg" || extension == "jpg") {
+                                 let file = this.files[i];
+                                 formData1.append("files", file);
+                                 formData1.append("RequirementID", id);
+                             }
+                             else {
+                                 incorrectfileuploaded = incorrectfileuploaded + 1;
+                             }
+                         };
+
+                         this.files = dt.files;
+                         $('[data-toggle="tooltip"]').tooltip({
+                             trigger: 'hover',
+                         });
+                         SaveDocs();
+                     }
+                 }
+                 $("#pageLoad").fadeOut();
+                // $('#Successok').click(); // Bug#3644 :Unable to Delete Attached Document — Incorrect Error Message Displayed - Added By : Rohit Alex
+             });
+
+             function SaveDocs() {
+
+                 var intCaseID = $("#SpintCaseID").text();
+                 var EntityID = localStorage.getItem('entityId');
+
+
+                 formData1.append("intCaseID", intCaseID);
+                 formData1.append("EntityID", EntityID);
+                 formData1.append("filenottobeinserted", JSON.stringify(filenottobeinserted));
+                 formData1.append("filetobedeleteddb", JSON.stringify(filetobedeleteddb));
+                 $.ajax({
+                     type: "POST",
+                     url: '@Url.Action("SaveDocs", "PendingRequirements")',
+                     headers: { "RequestVerificationToken": $('input[name="__RequestVerificationToken"]').val() },
+                     data: formData1,
+                     processData: false,
+                     contentType: false,
+                     //beforeSend: function () {
+                     //    $("#pageLoad").show();
+                     //},
+                     success: function (data) {
+                         if (data.result == "Success" ) {
+
+               if (data.doclist != null) {
+
+            var jsonp = data.doclist;   // already an object
+            var html = '';
+
+            for (var j = 0; j < jsonp.length; j++) {
+
+                var docName = jsonp[j].documentName;
+
+                if (docName.length > 35) {
+                    docName = docName.substring(0, 35) + '...';
+                }
+                           var  casePendingRequirementID= jsonp[j].casePendingRequirementID;
+
+                        html += '<span class="file-block" id="fileblock_' + casePendingRequirementID + '_' + j + '">'
+                    + '<span class="name font-weight-normal pr-2 font-12" data-toggle="tooltip" title="' + jsonp[j].documentName + '">'
+                    + docName + '</span>'
+                    + '<span class="file-download mr-2 ml-n2" data-documentid="' + jsonp[j].documentID + '" data-documentname="' + jsonp[j].documentName + '" style="cursor:pointer;">'
+                    + '<img src="images/downloadIcon.svg" data-toggle="tooltip" title="Download File" height="13">'
+                    + '</span>'
+                        + '<span class="file-delete" data-blockid="fileblock_' + casePendingRequirementID + '_' + j + '" data-documentid="' + jsonp[j].documentID + '" data-documentname="' + jsonp[j].documentName + '" style="cursor:pointer;">'
+                    + '<img src="images/x-button.svg" data-toggle="tooltip" title="Delete File">'
+                    + '</span>'
+                    + '</span>';
+            }
+                        $("#files-names_" + casePendingRequirementID).html('');
+                    $("#files-names_" + casePendingRequirementID).html(html);
+        }
+
+                                //$('#alertpopupsuccess').modal('show');
+                                //$("#alertpopupbodysuccess").empty();
+                                //$("#alertpopupbodysuccess").append("Data saved successfully!");
+                                //setTimeout(function () {
+                                    // call Successok
+                                    //$('#Successok').click();
+                                    //location.reload(true);
+                                //}, 1000);
+                             }
+                         else {
+                             //File format not supported!
+                             $('#alertpopuperror').modal('show');
+                             $('#alertpopupbodyerror').empty();
+                             $('#alertpopupbodyerror').append(data);
+
+                             setTimeout(function () {
+                                 // call Errorok
+                                 $('#Errorok').click();
+                             }, 3000);
+                         }
+
+                         formData1.delete('filenottobeinserted');
+                         formData1.delete('filetobedeleteddb');
+                         formData1.delete('intCaseID');
+                         formData1.delete('RequirementID');
+                         formData1.delete('EntityID');
+                         var entries = formData1.entries();
+                         for (var pair of entries) {
+                             for (var i = 0; i < pair.length; i++) {
+                                 formData1.delete(pair[i]);
+                             }
+                         }
+                     },
+                     error: function () {
+                         var entries = formData1.entries();
+                         for (var pair of entries) {
+                             formData1.delete(pair[0]);
+                         }
+                     },
+                     async: false
+                 });
+                 //$("#pageLoad").fadeOut();
+             }
+
+             $(".reqComment").on('change', function (e) {
+
+                 var id1 = $(this)[0].id;
+                 var ReqId = id1.substr((id1.lastIndexOf('_') + 1));
+
+                 var input = $(this);
+                 //var hasSpace = input.val().indexOf(' ') >= 0;
+                 if ($.trim(input.val()) == '' && input.val().length > 0 )
+                 {
+                     //alert(input.val().length + '-' +'yes');
+                     //alert('Invalid');
+                     $('#alertpopuperror').modal('show');
+                     $('#alertpopupbodyerror').empty();
+                     $('#alertpopupbodyerror').append("Please enter valid comment!");
+                     setTimeout(function () {
+                         // call Errorok
+                         $('#Errorok').click();
+                     }, 3000);
+
+                     $(this).focus().val('').val();
+                     return false;
+                 }
+                 if (input.val().length > 2000) {
+                     intTextLimitExceeded = 1;
+                     $("#pageLoad").fadeOut();
+                     $('#alertpopuperror').modal('show');
+                     $('#alertpopupbodyerror').empty();
+                     $('#alertpopupbodyerror').append("Maximum 2000 characters are allowed for comments per requirement!");
+                     setTimeout(function () {
+                         // call Errorok
+                         $('#Errorok').click();
+                     }, 3000);
+                     return false;
+                 }
+
+                 //alert(input.val().length + '-' + hasSpace);
+                 //var comment = input.val();
+
+                 //SaveSubmitDetails(0, 'Comment', ReqId);
+
+             });
+
+             var filenottobeinserted = [];
+             var filetobedeleteddb = [];
+
+             $('body').on('click', 'span.file-delete', function () {
+
+                 var name = $(this).attr('data-documentname');
+                 var arr = [];
+                 arr = name.split(".");
+
+                 var filename = name;
+                 var extension = filename.substr((filename.lastIndexOf('.') + 1)).toLowerCase();
+
+                 var val = $(this).attr('data-blockid').split('_');
+                 var id = val[1];
+                 var docid = $(this).attr('data-documentid');
+                 //alert(docid + '-' + id + '-' +name);
+
+                 $('#hdndeleteFileDocId').val(docid);
+                 $('#hdndeleteFileReID').val(id);
+                 $('#hdndeleteFileName').val(name);
+
+                 //alert('1:' + $('#hdndeleteFileDocId').val() + '-' + $('#hdndeleteFileReID').val() + '-' + $('#hdndeleteFileName').val());
+
+                 $('#confirmationModal').modal('show');
+
+                 //$($(this).children("img")).tooltip('dispose');
+                 //$("#" + $(this).attr('data-blockid') + "").remove();
+
+             });
+
+             $("#btnYes").click(function () {
+                 //alert('2:' + $('#hdndeleteFileDocId').val() + '-' + $('#hdndeleteFileReID').val() + '-' + $('#hdndeleteFileName').val());
+                 //$('#confirmationModal').addClass('fade');
+                 $('#confirmationModal').modal('hide');
+                 // Ajax call
+                 DeleteFile($('#hdndeleteFileDocId').val(), $('#hdndeleteFileReID').val(), $('#hdndeleteFileName').val());
+
+             });
+
+             function DeleteFile(docid, CasePendingRequirementID, filename) {
+
+                 var intCaseID = $("#SpintCaseID").text();
+                 //alert(docid + '-' + pendingrequirementid + '-' + filename + '-' + intCaseID);
+                 $.ajax({
+                     type: "POST",
+                     //url: "@Url.Action("DeleteDoc", "PendingRequirements")",
+                     url: "@Url.Action("DeleteDoc", "PendingRequirements")",
+                     headers: { "RequestVerificationToken": $('input[name="__RequestVerificationToken"]').val() },
+                     data: {
+                         "docid": docid, "CasePendingRequirementID": CasePendingRequirementID, "filename": filename, "intCaseID": intCaseID
+                     },
+                     //beforeSend: function () {
+                     //    $("#pageLoad").show();
+                     //},
+                     async: false,
+                     success: function (response) {
+                         if (response == "Success") {
+                                 $('#alertpopupsuccess').modal('show');
+                                 $("#alertpopupbodysuccess").empty();
+                                 $("#alertpopupbodysuccess").append("Document deleted successfully.");
+                                 setTimeout(function () {
+                                     // call Successok
+                                     $('#Successok').click();
+                                 }, 1000);
+                         }
+                         else {
+                             //File format not supported!
+                             $('#alertpopuperror').modal('show');
+                             $('#alertpopupbodyerror').empty();
+                             $('#alertpopupbodyerror').append(response);
+
+                             setTimeout(function () {
+                                 // call Errorok
+                                 $('#Errorok').click();
+                             }, 3000);
+
+                         }
+
+                         $('#hdndeleteFileDocId').val('');
+                         $('#hdndeleteFileReID').val('');
+                         $('#hdndeleteFileName').val('');
+
+                         formData1.delete('filenottobeinserted');
+                         formData1.delete('intCaseID');
+
+                         var entries = formData1.entries();
+                         for (var pair of entries) {
+                             for (var i = 0; i < pair.length; i++) {
+                                 formData1.delete(pair[i]);
+                             }
+                         }
+                     },
+                     error: function () {
+                         var entries = formData1.entries();
+                         for (var pair of entries) {
+                             formData1.delete(pair[0]);
+                         }
+                     },
+                 });
+                 //$("#pageLoad").fadeOut();
+             }
+
+             function SaveSubmitDetails(val, inputType, ReqId ,CallingFromAttachment ) {
+                 var isvalidate=true;
+                 var Action = '';
+                 //var signedby = '';
+                 //var signeddate = '';
+                 if (val == 0 || val == 2) {
+                     Action = 'Save';
+                 }
+                 else if (val == 1) {
+                     Action = 'Submit';
+                     //signedby = '';// $("#txtsignedby").val();
+                     //signeddate = ''; //$("#SignedDate").datepicker({ dateFormat: 'yyyy-mm-dd' }).val();
+                 }
+
+                 var intCaseID = $("#SpintCaseID").text();
+                 var EntityID = localStorage.getItem('entityId');
+
+                 var pendingreqid = [];
+                 $.each($("div[class='card cardrow']"), function () {
+                     pendingreqid.push($(this).attr('data-reqid'));
+                 });
+
+                 var details = [];
+
+                     //// Comments code
+                     for (var i = 0; i < pendingreqid.length; i++) {
+
+                         var re = /^[\<>]+$/i;
+                         var records = [];
+                         var comment = $("#Extcomments_" + pendingreqid[i]).val().trim().replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+
+                         var input = $("#Extcomments_" + pendingreqid[i]).val().replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+                         //alert($.trim(input)+'-'+input.length);
+                         if ($.trim(input) == '' && input.length > 0) {
+                             $('#alertpopuperror').modal('show');
+                             $('#alertpopupbodyerror').empty();
+                             $('#alertpopupbodyerror').append("Please enter valid comment!");
+                             setTimeout(function () {
+                                 // call Errorok
+                                 $('#Errorok').click();
+                             }, 3000);
+                             return false;
+                         }
+                         if (comment.length > 2000) {
+                             intTextLimitExceeded = 1;
+                             $("#pageLoad").fadeOut();
+                             $('#alertpopuperror').modal('show');
+                             $('#alertpopupbodyerror').empty();
+                             $('#alertpopupbodyerror').append("Maximum 2000 characters are allowed for comments per requirement!");
+                             setTimeout(function () {
+                                 // call Errorok
+                                 $('#Errorok').click();
+                             }, 3000);
+                             return false;
+                         }
+                         //else if (re.test(comment)) {
+                         //    intTextLimitExceeded = 1;
+                         //    $("#pageLoad").fadeOut();
+                         //    $('#alertpopuperror').modal('show');
+                         //    $('#alertpopupbodyerror').empty();
+                         //    $('#alertpopupbodyerror').append("Invalid input!");
+                         //    setTimeout(function () {
+                         //        // call Errorok
+                         //        $('#Errorok').click();
+                         //    }, 3000);
+                         //    return false;
+                         //}
+                         else { intTextLimitExceeded = 0;}
+                         records.push({
+                             requirementid: pendingreqid[i],
+                             externalcomments: $("#Extcomments_" + pendingreqid[i]).val()
+                         });
+
+                         details.push({
+                             Records: records
+                         });
+                     }
+
+                       SaveCaptureData = [];
+                     if($('#hdnwithAttributeRequest').val()==1){
+                          SaveCaptureData=  getClientOutreachData(Action)
+
+                     }
+
+
+
+                 formData1.append("details", JSON.stringify(details));
+                 formData1.append("intCaseID", intCaseID);
+                 formData1.append("action", Action);
+                 formData1.append("EntityID", EntityID);
+                 formData1.append("filenottobeinserted", JSON.stringify(filenottobeinserted));
+                 formData1.append("filetobedeleteddb", JSON.stringify(filetobedeleteddb));
+                 formData1.append("SaveCaptureData", JSON.stringify(SaveCaptureData));
+
+                 formData1.append("IsDummyRefrence",$("#hdnIsdummyrefrence").val());
+
+
+
+                 $.ajax({
+                     type: "POST",
+                     headers: antiForgeryHeaderToken, //VAPT CSRF issue fixation
+                     url: '@Url.Action("SaveSubmitPendingRequirement", "PendingRequirements")',
+                     headers: { "RequestVerificationToken": $('input[name="__RequestVerificationToken"]').val() },
+                     data: formData1,
+                     processData: false,
+                     contentType: false,
+                     async:false,
+                     beforeSend: function () {
+                         $("#pageLoad").show();
+                     },
+                     success: function (data) {
+
+                         if(CallingFromAttachment==false)
+                         {
+                         if (data == "Success" ) {
+                             if (val == 0 ) {
+                                 $('#alertpopupsuccess').modal('show');
+                                 $("#alertpopupbodysuccess").empty();
+                                 $("#alertpopupbodysuccess").append("Data saved successfully.");
+                                 setTimeout(function () {
+                                     // call Successok
+                                   //  $('#Successok').click(); //there is no need to reload the  page after save
+                                      $('#alertpopupsuccess').modal('hide');
+                                       SaveCaptureData = [];
+                                 }, 3000);
+                                 //window.location.reload();
+
+                             }
+                         }
+                         else {
+                             //File format not supported!
+                             $('#alertpopuperror').modal('show');
+                             $('#alertpopupbodyerror').empty();
+                             $('#alertpopupbodyerror').append(data);
+
+                             setTimeout(function () {
+                                 // call Errorok
+                                 $('#Errorok').click();
+                             }, 3000);
+
+                         }
+
+                         }
+                         //else{
+                         //       if (data == "Success" ) {
+                         //     if (val == 0 ) {
+                         //         $('#alertpopupsuccess').modal('show');
+                         //         $("#alertpopupbodysuccess").empty();
+                         //         $("#alertpopupbodysuccess").append("Data saved successfully.");
+                         //         setTimeout(function () {
+                         //             // call Successok
+                         //             $('#Successok').click();
+                         //               SaveCaptureData = [];
+                         //         }, 3000);
+                         //         //window.location.reload();
+
+                         //     }
+                         // }
+                         // }
+                         formData1.delete('filenottobeinserted');
+                         formData1.delete('filetobedeleteddb');
+                         formData1.delete('details');
+                         formData1.delete('action');
+                         formData1.delete('intCaseID');
+                         formData1.delete('RequirementID');
+                        // formData1.delete('signeddate');
+                         //formData1.delete('signedby');
+                         formData1.delete('EntityID');
+                         formData1.delete('SaveCaptureData');
+                          formData1.delete('IsDummyRefrence');
+                         var entries = formData1.entries();
+                         for (var pair of entries) {
+                             for (var i = 0; i < pair.length; i++) {
+                                 formData1.delete(pair[i]);
+                             }
+                         }
+
+
+                     },
+                     error: function (e) {
+                         var entries = formData1.entries();
+                         for (var pair of entries) {
+                             formData1.delete(pair[0]);
+                         }
+                     },
+                     async: false
+                 });
+                 $("#pageLoad").fadeOut();
+
+
+             }
+
+             function SubmitDetails() {
+                 var signedby = $("#txtsignedby").val();
+                 var signeddate = $("#SignedDate").datepicker({ dateFormat: 'yyyy-mm-dd' }).val();
+                 var EntityID = localStorage.getItem('entityId');
+                 var intCaseID = localStorage.getItem('intCaseID');
+
+                 var pendingreqid = []; var status = [];
+                 $.each($("div[class='card cardrow']"), function () {
+                     pendingreqid.push($(this).attr('data-reqid'));
+                     status.push($(this).attr('data-reqstatus'));
+                 });
+
+                 var records = []; var ids = '';
+                 for (var i = 0; i < pendingreqid.length; i++) {
+                     if (status[i] == 1) {
+                         ids += pendingreqid[i] + ',';
+                     }
+                     //records.push({
+                     //    requirementid: pendingreqid[i],
+                     //});
+                 }
+
+                 ids = ids.substring(0, (ids.length - 1));
+                 //alert(ids); //pendingreqid.length + '~' + records.length);
+                // $("#pageLoad").show();
+                 $.ajax({
+                 type: "GET",
+                 contentType: "application/json; charset=utf-8",
+                 url: "@Url.Action("SubmitDetails", "PendingRequirements")",
+                 headers: { "RequestVerificationToken": $('input[name="__RequestVerificationToken"]').val() },
+                 async: false,
+                 dataType: 'html',
+                 data: {
+                     //"signedby": signedby, "signeddate": signeddate, "IDs": ids
+                     "signedby": signedby, "signeddate": signeddate, "IDs": ids, "entityID": EntityID, "intCaseID": intCaseID
+                 },
+                 beforeSend: function () {
+                     //$("#pageLoad").show();
+                        startLoader();
+                 },
+                 success: function (response) {
+                     if (response != "") {
+                         var jsonp = jQuery.parseJSON(response);
+                         if (jsonp.errormsg != null) {
+                             $('#alertpopuperror').modal('show');
+                             $('#alertpopupbodyerror').empty();
+                             $('#alertpopupbodyerror').append(jsonp.errormsg);
+                             setTimeout(function () {
+                                 // call Errorok
+                                 $('#Errorok').click();
+                             }, 3000);
+                         }
+                         else {
+
+
+             $('#electronicStatementModal').modal('hide');
+
+                                var msz = ClientPortalExe(EntityID);
+
+
+                             // if (msz == "Success") {
+                                 $('#modalSuccessful').modal('toggle');
+                                 $('#modalSuccessful').modal('show');
+
+                                 setTimeout(function () {
+                                     // redirect to introduction page
+                                     var url = '@Url.Action("Index", "Introduction")';
+                                     window.location.href = url;
+                                 }, 3000);
+                             // }
+                             // else {
+
+                             //         $('#alertpopuperror').modal('show');
+                             //         $('#alertpopupbodyerror').empty();
+                             //         $('#alertpopupbodyerror').append("Something went wrong.");
+
+                             //         setTimeout(function () {
+                             //             // redirect to introduction page
+                             //             var url = '@Url.Action("Index", "Introduction")';
+                             //             window.location.href = url;
+                             //         }, 3000);
+                             //      }
+
+                         }
+                     }
+
+                 },
+
+                 error: function (xhr, ajaxOptions, thrownError) {
+
+                   }
+
+               });
+
+                 $("#pageLoad").fadeOut();
+             }
+
+             function ClientPortalExe(EntityID) {
+                 var msg = "";
+                 $.ajax({
+                     type: "GET",
+                     contentType: "application/json; charset=utf-8",
+                     url: "@Url.Action("UpdateAdminClientPortalExetask", "PendingRequirements")",
+                     data: { "EntityID": EntityID },
+                     async: false,
+                     success: function (response) {
+                         msg = "Success";
+                           stopLoader();
+                     },
+                     error: function (xhr, ajaxOptions, thrownError) {
+                         msg = "Error";
+                           stopLoader();
+                     },
+
+
+                 });
+                 return msg;
+
+             }
+
+             $("#btnSave").click(function () {
+                 //alert('Save');
+                 // Validate();
+                 if (incorrectfileuploaded > 0) {
+                     $('#alertpopuperror').modal('show');
+                     $('#alertpopupbodyerror').empty();
+                     $('#alertpopupbodyerror').append("Only zip, pdf, doc, docx, xlsx, txt, jpeg , jpg files allowed!");
+                     setTimeout(function () {
+                         // call Errorok
+                         $('#Errorok').click();
+                     }, 3000);
+                 }
+                 else {
+                     SaveSubmitDetails(0, '','',CallingFromAttachment);
+                 }
+             });
+
+             $("#btnNext").click(function () {
+                 //alert(intTextLimitExceeded + '~' + incorrectfileuploaded);
+                 if (intTextLimitExceeded > 0) {
+                     $('#alertpopuperror').modal('show');
+                     $('#alertpopupbodyerror').empty();
+                     $('#alertpopupbodyerror').append("Maximum 2000 characters are allowed for comments per requirement!");
+                     setTimeout(function () {
+                         // call Errorok
+                         $('#Errorok').click();
+                     }, 3000);
+                     return false;
+                 }
+                 if (incorrectfileuploaded > 0) {
+                     $('#alertpopuperror').modal('show');
+                     $('#alertpopupbodyerror').empty();
+                     $('#alertpopupbodyerror').append("Only zip,pdf,docx,xlsx,txt files allowed!");
+                     setTimeout(function () {
+                         // call Errorok
+                         $('#Errorok').click();
+                     }, 3000);
+                 }
+                 else {
+                     if (SubmitValidation()) {
+
+                          if($('#hdnwithAttributeRequest').val()==1)
+                          {
+                             SaveSubmitDetails(1,'','',CallingFromAttachment);
+                             isvalidate = ValidateRequirementEvidence();
+
+                           }
+
+                           if(isvalidate==true){
+
+                         $('#collapseOne1').addClass('show');
+                         $("#customCheck").removeClass('is-invalid');
+                         $("#customCheck1").removeClass('is-invalid');
+                         //$("#customCheck2").removeClass('is-invalid');
+                         $('#eSubmitModal').modal('toggle');
+                         $('#eSubmitModal').modal('show');
+                            SaveSubmitDetails(2,'','',CallingFromAttachment);
+
+                          }
+                     }
+
+                 }
+
+             });
+
+             $("#btnmodelnext").click(function () {
+                 $("#btnsubmit").removeClass('disabled');
+                 $("#customCheck").removeClass('is-invalid');
+                 //$("#customCheck1").removeClass('is-invalid');
+                 //$("#customCheck2").removeClass('is-invalid');
+                 $("#txtsignedby").removeClass('is-invalid');
+                 $("#accepted").removeClass('is-invalid');
+                 $("#SignedDate").removeClass('is-invalid');
+                 $("#txtsignedbyerror").hide();
+                 $("#SignedDateerror").hide();
+                 //$("#txtsignedby").val($("#hndusername").val());
+                 //$("#txtsignedby").val($("#hnduserfullname").val());
+                 $("#txtsignedby").val();
+
+                 if ($("#customCheck").prop('checked') == false) { // && $("#customCheck1").prop('checked') == false && $("#customCheck2").prop('checked') == false) {
+                     $("#customCheck").addClass('is-invalid');
+                     //$("#customCheck1").addClass('is-invalid');
+                     //$("#customCheck2").addClass('is-invalid');
+                     //$('#div_esubmiterrorMsgtxt').empty().append("Kindly select checkbox to proceed further!");
+                     $('#div_esubmiterrorMsgtxt').empty().append("Kindly select electronic submission checkbox!");
+                     $('#div_esubmiterrorMsg').show().addClass('show');
+
+
+                 }
+                 //else if ($("#customCheck1").prop('checked') == true && $("#customCheck2").prop('checked') == true) {
+                 //    if ($("#customCheck").prop('checked') == false) {
+                 //        $("#customCheck").addClass('is-invalid');
+                 //        //$("#customCheck1").addClass('is-invalid');
+                 //        //$("#customCheck2").addClass('is-invalid');
+                 //        //$('#div_esubmiterrorMsgtxt').empty().append("Kindly select only one checkbox of electronic receipt statement and electronic submission checkbox!");
+                 //        $('#div_esubmiterrorMsgtxt').empty().append("Kindly select electronic submission checkbox!");
+                 //        $('#div_esubmiterrorMsg').show().addClass('show');
+                 //    }
+
+                 //else {
+                 //    $("#customCheck1").addClass('is-invalid');
+                 //    $("#customCheck2").addClass('is-invalid');
+                 //    $("#customCheck").removeClass('is-invalid');
+                 //    $('#div_esubmiterrorMsgtxt').empty().append("Kindly select only one checkbox of electronic receipt statement!");
+                 //    $('#div_esubmiterrorMsg').show().addClass('show');
+                 //}
+                 //}
+
+                 else if ($("#customCheck").prop('checked') == true) { // &&  ($("#customCheck1").prop('checked') == true) || $("#customCheck2").prop('checked') == true)) {
+                     $('#electronicStatementModal').modal('toggle');
+                     $('#electronicStatementModal').modal('show');
+                     $('#div_esubmiterrorMsg').hide().removeClass('show');
+
+                 }
+                 else {
+
+                     if ($("#customCheck1").prop('checked') == true) { //|| $("#customCheck2").prop('checked') == true) {
+                         $("#customCheck").addClass('is-invalid');
+                         $("#customCheck1").removeClass('is-invalid');
+                         //$("#customCheck2").removeClass('is-invalid');
+                         $('#div_esubmiterrorMsgtxt').empty().append("Kindly select checkbox of electronic submission declaration!");
+                         $('#div_esubmiterrorMsg').show().addClass('show');
+                     }
+                     //else {
+                     //    $("#customCheck1").addClass('is-invalid');
+                     //    $("#customCheck2").addClass('is-invalid');
+                     //    $('#div_esubmiterrorMsgtxt').empty().append("Kindly select  checkbox of electronic receipt statement!");
+                     //    $('#div_esubmiterrorMsg').show().addClass('show');
+                     //}
+                 }
+
+             });
+
+             $("#btnsubmit").click(function () {
+
+                 $("#txtsignedby").removeClass('is-invalid');
+                 $("#accepted").removeClass('is-invalid');
+                 $("#txtsignedbyerror").hide();
+                 $("#SignedDateerror").hide();
+                 $("#SignedDate").removeClass('is-invalid');
+                 if ($("#accepted").prop('checked') == true && $("#txtsignedby").val() != ""
+                     && $("#txtsignedby").val() != null && $("#SignedDate").val() != "") {
+                     $("#btnsubmit").addClass('disabled');
+                     $('#electronicStatementModal').modal('hide');
+                     $('#eSubmitModal').modal('hide');
+                     SubmitDetails();
+                 }
+                 else {
+                 if ($("#accepted").prop('checked') == false) {
+                     $("#accepted").addClass('is-invalid');
+                 }
+                if ($("#txtsignedby").val() == "" || $("#txtsignedby").val() == null) {
+                     $("#txtsignedby").addClass('is-invalid');
+                     $("#txtsignedbyerror").show();
+                }
+                if ($("#SignedDate").val() == "") {
+                    $("#SignedDate").addClass('is-invalid');
+                    $("#SignedDateerror").show();
+                }
+              }
+
+             });
+
+             function SubmitValidation() {
+                     var pendingreqid = [];
+                     $.each($("div[class='card cardrow']"), function () {
+                         pendingreqid.push($(this).attr('data-reqid'));
+                     });
+                     var k = true;
+                 for (var i = 0; i < pendingreqid.length; i++) {
+                     $("#errorrequirement_" + pendingreqid[i]).removeClass('alert');
+
+                         $("#errorrequirement_" + pendingreqid[i]).empty();
+                     var externalcomments = $("#Extcomments_" + pendingreqid[i]).val();
+                     var filecount = $("#files-names_" + pendingreqid[i]).find(".file-block").length;
+                         if ((externalcomments == "" || externalcomments == null) && filecount == 0) {
+                             $("#errorrequirement_" + pendingreqid[i]).empty().append("Please attach a document or add a comment");
+                             $("#errorrequirement_" + pendingreqid[i]).addClass('alert');
+                             k = false;
+                             // break;
+                         }
+                         else {
+                             $("#errorrequirement_" + pendingreqid[i]).removeClass('alert');
+                         }
+                 }
+                    return k;
+                 }
+
+         function isValidFileName(name) {
+             // Only allow alphanumeric, underscore, hyphen, and dot (for extension)
+             // Disallow '..', slashes, and control characters
+             // return /^[a-zA-Z0-9_\-\.]+$/.test(name.replace(' ','_')) && !name.includes("..");
+             return /^[a-zA-Z0-9_\-.$]+$/.test(name.replace(/ /g,'_')) && !name.includes("..");
+         }
+
+         function isValidCaseID(id) {
+             id = parseInt(id);
+             return Number.isInteger(id) && id > 0; // Must be positive integer
+         }
+
+
+             $('body').on('click', 'span.file-download', function () {
+                     var documentid = $(this).attr('data-documentid');
+                     var filename = $(this).attr('data-documentname');
+                     var intCaseID = $("#SpintCaseID").text();
+                     //alert(intCaseID);
+                     if (!isValidFileName(filename)) {
+                         alert("Unexpected error occurred.");
+                         return;
+                     }
+                     if (!isValidCaseID(intCaseID)) {
+                         alert("Unexpected error occurred.");
+                         return;
+                     }
+                     //alert(documentid);
+                     if (documentid != "") {
+                         $.ajax({
+                             type: "GET",
+                             contentType: "application/json; charset=utf-8",
+                             headers: { "RequestVerificationToken": $('input[name="__RequestVerificationToken"]').val() },
+                             data: { "filename": filename, "CaseID": intCaseID },
+                             url: '@Url.Action("DownloadFilesStatus", "PendingRequirements")',
+                             datatype: 'json',
+                             beforeSend: function () {
+                                 $("#pageLoad").show();
+                             },
+                             success: function (data) {
+                                 if (data && data.statusCode != 200) {
+                                     alert(data.message || "Unexpected error occurred.");
+                                 }
+                                 else{
+                                 window.location = '@Url.Action("DownloadFiles", "PendingRequirements")?filename='
+                                         + encodeURIComponent(filename)
+                                         + '&CaseID=' + encodeURIComponent(intCaseID);
+                                 }
+                             },
+                             error: function (err) {
+                                 alert("Unexpected error occurred.");
+                             },
+                             complete: function () {
+                                 $("#pageLoad").fadeOut();
+                             }
+                         });
+                         $("#pageLoad").fadeOut();
+                    }
+
+                 });
+
+             $('body').on('click', '#backtoentities', function () {
+                 //var res =  confirm('sure redirect');
+                 // if (res == true) {
+                 // call save function
+                 var Status = $('#SpEntityStatusID').text();
+                 //alert(Status);
+                 if (Status == 1) {
+                     SaveSubmitDetailsOnBackClick('Save');
+                 }
+                 else {
+                 var url = '@Url.Action("Index", "Introduction")';
+                 window.location.href = url;
+                 }
+
+                 @*var url = '@Url.Action("Index", "Introduction")';
+            window.location.href = url;*@
+             //}
+             //else {}
+             });
+
+             function SaveSubmitDetailsOnBackClick(Status) {
+                 var val = 0;
+                 var Action = '';
+
+                 //if (val == 0) {
+                 //if (Status == 1) {
+                     Action = Status;
+                 //}
+                 //else {
+                 //    Action = 'Submit';
+                 //}
+
+                 var intCaseID = $("#SpintCaseID").text();
+                 var EntityID = localStorage.getItem('entityId');
+
+                 var pendingreqid = [];
+                 $.each($("div[class='card cardrow']"), function () {
+                     pendingreqid.push($(this).attr('data-reqid'));
+                 });
+
+                 var details = [];
+
+                 //// Comments code
+                 for (var i = 0; i < pendingreqid.length; i++) {
+
+                     var records = [];
+                     var comment = $("#Extcomments_" + pendingreqid[i]).val().trim().replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+                     //alert(comment.length);
+                     if (comment.length > 500) {
+                         intTextLimitExceeded = 1;
+                         $('#alertpopuperror').modal('show');
+                         $('#alertpopupbodyerror').empty();
+                         $('#alertpopupbodyerror').append("Maximum 500 characters are allowed for comments per requirement!");
+                         setTimeout(function () {
+                             // call Errorok
+                             $('#Errorok').click();
+                         }, 3000);
+                         return false;
+                     }
+                     else {
+                         intTextLimitExceeded = 0;
+                     }
+
+                     records.push({
+                         requirementid: pendingreqid[i],
+                         externalcomments: $("#Extcomments_" + pendingreqid[i]).val().replaceAll("<", "&lt;").replaceAll(">", "&gt;")
+                     });
+
+                     details.push({
+                             Records: records
+                         });
+                     }
+
+                 formData1.append("details", JSON.stringify(details));
+                 formData1.append("intCaseID", intCaseID);
+                 formData1.append("action", Action);
+                 formData1.append("EntityID", EntityID);
+                 formData1.append("filenottobeinserted", JSON.stringify(filenottobeinserted));
+                 formData1.append("filetobedeleteddb", JSON.stringify(filetobedeleteddb));
+                 formData1.append("SaveCaptureData", JSON.stringify(SaveCaptureData));
+                 formData1.append("IsDummyRefrence",$("#hdnIsdummyrefrence").val());
+
+                 $.ajax({
+                     type: "POST",
+                     url: '@Url.Action("SaveSubmitPendingRequirement", "PendingRequirements")',
+                     headers: { "RequestVerificationToken": $('input[name="__RequestVerificationToken"]').val() },
+                     data: formData1,
+                     processData: false,
+                     contentType: false,
+                     beforeSend: function () {
+                         $("#pageLoad").show();
+                     },
+                     success: function (data) {
+                         //alert(data);
+                         if (data == "Success") {
+                             if (val == 0) {
+                                 //$('#alertpopupsuccess').modal('show');
+                                 //$("#alertpopupbodysuccess").empty();
+                                 //$("#alertpopupbodysuccess").append("Data saved successfully!");
+
+                                 //alert('Clicked back save will redirect now');
+                                 var url = '@Url.Action("Index", "Introduction")';
+                                 window.location.href = url;
+
+                             }
+                         }
+                         else {
+                             //File format not supported!
+                             $('#alertpopuperror').modal('show');
+                             $('#alertpopupbodyerror').empty();
+                             $('#alertpopupbodyerror').append(data);
+
+                             setTimeout(function () {
+                                 // call Errorok
+                                 $('#Errorok').click();
+                             }, 3000);
+
+                             formData1.delete('filenottobeinserted');
+                             formData1.delete('filetobedeleteddb');
+                             formData1.delete('details');
+                             formData1.delete('action');
+                             formData1.delete('intCaseID');
+                             formData1.delete('RequirementID');
+                             formData1.delete('EntityID');
+                             formData1.delete('SaveCaptureData');
+                             formData1.delete('IsDummyRefrence');
+                             var entries = formData1.entries();
+                             for (var pair of entries) {
+                                 for (var i = 0; i < pair.length; i++) {
+                                     formData1.delete(pair[i]);
+                                 }
+                             }
+                         }
+
+                     },
+                     error: function () {
+                         var entries = formData1.entries();
+                         for (var pair of entries) {
+                             formData1.delete(pair[0]);
+                         }
+                     },
+                     async: false
+                 });
+                 $("#pageLoad").fadeOut();
+             }
+
+             });
+
+         function Initializedatepicker() {
+             const monthNames = ["January", "February", "March", "April", "May", "June",
+                 "July", "August", "September", "October", "November", "December"
+             ];
+
+             var d = new Date();
+             var currMonth = d.getMonth();
+             var currYear = d.getFullYear();
+             var currdate = d.getDate();
+             var startDate = new Date(currYear, currMonth, currdate);
+             var monthName = monthNames[d.getMonth()];
+             var DisplaySignedDate = monthName.toString().substring(0, 3) + ' ' + currdate + ', ' + currYear;
+
+            // $("#SignedDate").datepicker();
+             $("#DisplaySignedDate").text(DisplaySignedDate);
+             $("#DisplaySignedDate").val(DisplaySignedDate);
+
+             $("#SignedDate").datepicker("setDate", startDate);
+             $('#SignedDate').addClass('disabled');
+             //$("#SignedDate").datepicker("option", "disabled", true);
+             $('#SignedDate').datepicker('disable');
+         }
+
+         function LoadData() {
+             $('#pageLoad').show();
+                 var intCaseID = localStorage.getItem('intCaseID');
+             var DisplayID = localStorage.getItem('UniqueID');
+                 var EntityID = localStorage.getItem('entityId');
+
+             $.ajax({
+                 type: "POST",
+                 url: "@Url.Action("LoadPendingRequirementData", "PendingRequirements")",
+                 headers: { "RequestVerificationToken": $('input[name="__RequestVerificationToken"]').val() },
+                 async: false,
+                 dataType: 'html',
+                 data: { "intCaseID": intCaseID, "EntityID": EntityID },
+                 beforeSend: function () {
+                     $("#pageLoad").show();
+                 },
+                 success: function (response) {
+
+                     if (response != "") {
+                          var jsonp = jQuery.parseJSON(response);
+
+                         $("#SpDisplayID").empty().append(jsonp.vcrUniqueID);
+                         $("#SpintCaseID").empty().append(jsonp.intCaseID);
+                         $('#SpEntityStatusID').empty().append(jsonp.entityStatusId);
+                         $("#SpLegalName").empty().append(jsonp.legalName);
+
+                         $("#ElectronicSubmissionDeclaration").empty().append(jsonp.electronicSubmissionDeclaration);
+                         $("#ElectronicRecipientStatement").empty().append(jsonp.electronicRecipientStatement);
+                         try {
+                             $(".contentScroll").mCustomScrollbar({
+                                 theme: "dark"
+                             });
+                         } catch (e) { console.warn('mCustomScrollbar init failed:', e); }
+                         var d = jsonp.entityStatusId;
+                         var pr = jsonp.pendingRequirementList.length;
+                         
+                         LoadGrid(jsonp);
+                       
+                        
+                         //alert(d + '-' + pr);
+                         if (d == 1) {
+                             //$("#btnSave").show();
+                             //$("#btnNext").show();
+                         }
+                         else if (d == 2 || d == 3 || pr == 0) {
+                             $("#btnSave").hide();
+                             $("#btnNext").hide
+                             $('#btnAckSubmit').hide();
+                             $('#btnAckSave').hide();
+                             $('#btnSendForSignature').hide();
+                             $('#btnPreview').hide();
+                             $('.btnAddParty').addClass('disabled');
+                             $('.fileUploadBtn').addClass('disabled')
+                             $('.file-delete').addClass('d-none');
+                             $('.fileUploadWrapper').find('.file-download').remove();
+                             $('.cls_DeleteParty').addClass('disabled');
+
+
+                         }
+                       
+                         $('#pageLoad').fadeOut();
+                         $("body").removeClass("overflow-hidden");
+                         $('#hdnEntityStatus').val(d);
+                            
+
+                 }
+             },
+
+                 error: function (xhr, ajaxOptions, thrownError) {
+
+                 }
+             });
+             $("#pageLoad").fadeOut();
+         }
+
+         function LoadGrid(jsonp) {
+
+                 if (jsonp.pendingRequirementList.length > 0) {
+                     var html = '';
+                     for (var i = 0; i < jsonp.pendingRequirementList.length; i++) {
+                     var pendingreqid = jsonp.pendingRequirementList[i].casePendingRequirementID;
+                     var RequirementStatusID = jsonp.pendingRequirementList[i].requirementStatusID;
+                     var intRequirementTransID = jsonp.pendingRequirementList[i].caseRequirementID;
+
+
+
+         //var AcceptableDocuments = jsonp.pendingRequirementList[i].acceptableDocuments;
+
+                         var html1 = '';
+                         if (RequirementStatusID == 1) {
+                             var det = '';
+
+                         if (jsonp.pendingRequirementList[i].requirementDetail.length > 100) {
+                             det = jsonp.pendingRequirementList[i].requirementDetail.substring(0, 100)
+                                     +' <a href="javascript:void(0);" class="mt-n1 detailsViewClick" '
+                                     + 'data-RequestName="' + jsonp.pendingRequirementList[i].requirementName
+                                     //+ '" data-Requirementdetails="' + jsonp.pendingRequirementList[i].requirementDetails
+                                     //+ '" data-AcceptableDocuments="' + jsonp.pendingRequirementList[i].acceptableDocuments
+                                 + '" data-Reqtransid="' + jsonp.pendingRequirementList[i].caseRequirementID
+                                     + '" data-toggle="modal" data-target="#detailViewModal">read more.....</a>';
+
+                             }
+                             else {
+                                 det = jsonp.pendingRequirementList[i].requirementDetail
+                             }
+
+                             var html1 = ' <div class="card cardrow" data-reqstatus="' + jsonp.pendingRequirementList[i].requirementStatusID + '" data-reqid="' + pendingreqid + '" data-reqtransid="' + intRequirementTransID + '"> '
+                                 + '<div class="card-header bg-white " id="heading_'
+                                 + pendingreqid + '"><h2 class="mb-0">'
+                                 + ' <button type="button"';
+                             if (i == 0) {
+                                 html1 = html1 + ' class="tableRow btn btn-link"';
+                             }
+                             else {
+                                 html1 = html1 + ' class="tableRow btn btn-link collapsed"';
+                             }
+                             html1 = html1 + 'data-toggle="collapse" data-target="#collapse_' + pendingreqid + '">' +
+                                 '<i class="fa fa-chevron-circle-down"></i> <span class="accordionHead">' + jsonp.pendingRequirementList[i].requirementName + ' </span> </button>' +
+                                 ' <a href="javascript:void(0);" class="mt-n1 detailsViewClick" '
+                                 + 'data-RequestName="' + jsonp.pendingRequirementList[i].requirementName
+                                 //+ '" data-Requirementdetails="' + jsonp.pendingRequirementList[i].requirementDetails
+                                 //+ '" data-AcceptableDocuments="' + jsonp.pendingRequirementList[i].acceptableDocuments
+                             + '" data-Reqtransid="' + jsonp.pendingRequirementList[i].caseRequirementID
+                                 + '" data-toggle="modal" data-target="#detailViewModal"><img src="images/infoIcon.svg" height="18" alt="">'
+                                 + '</a>'
+                                 + '<span class="errorMessage  alert-danger font-12 ml-auto Regular" role="alert" id="errorrequirement_' + pendingreqid + '"></span>'
+                                 //+ '</div> '
+                                 + '</h2> </div> <div id="collapse_' + pendingreqid + '" ';
+
+                             if (i == 0) {
+                                 html1 = html1 + 'class="collapse show"';
+                             }
+                             else {
+                                 html1 = html1 + 'class="collapse"';
+                             }
+                             html1 = html1 + ' aria-labelledby="heading_' + pendingreqid + '" data-parent="#accordionExample">' +
+                                  '  <div class="card-body"> <div id="divAttribute_'+pendingreqid+'" style="display:none"> <hr style="border: 1px solid #ccc; margin-top: 20px; margin-bottom: 20px;"> </div><div class="tableBody" style="padding-top: 20px;"> <table class="table m-0" style="margin-top: 20px;"> <thead class="Regular"> <tr> ' +
+                                 '<th class="" width="20%"> Requirement Details </th>' +
+                                 ' <th width="25%"> Instructions </th>' +
+                                 '<th width="25%"> Documents </th>' +
+                                 '  <th width="30%">External Comments </th> ' +
+                                 '  </tr> </thead > <tbody>  <tr> ' +
+                                 ' <td class="" data-title="Requirement Details"> ' + det + ' </td>' +
+                                 '  <td class="" data-title="Instructions">' + jsonp.pendingRequirementList[i].comment + ' </td>' +
+                                 ' <td class="" data-title="Documents">' +
+
+                                 ' <div class="fileUploadWrapper">';
+
+                             if (jsonp.documentList.length > 0) {
+                             //console.log("1234")
+
+                                 html1 = html1 + ' <p id="files-area_' + pendingreqid + '"> <span id="filesList_' + pendingreqid + '">'
+                                     + ' <span id="files-names_' + pendingreqid + '">';
+                                 for (var j = 0; j < jsonp.documentList.length; j++) {
+
+                                 if (jsonp.pendingRequirementList[i].casePendingRequirementID == jsonp.documentList[j].casePendingRequirementID) {
+                                         var docName = jsonp.documentList[j].documentName;
+                                         if (docName.length > 35) { docName = docName.substring(0, 35) + '...'; }
+
+                                         html1 = html1 + '<span class="file-block" id="fileblock_' + pendingreqid + '_' + j + '">'
+                                             + ' <span class="name font-weight-normal pr-2 font-12" data-toggle="tooltip" title="' + jsonp.documentList[j].documentName + '">' +
+                                             docName + '</span> <span class="file-download mr-2 ml-n2" data-documentid ="' + jsonp.documentList[j].documentID + '" data-documentname ="' + jsonp.documentList[j].documentName + '" style="cursor:pointer;"> <img src="images/downloadIcon.svg" data-toggle="tooltip" title="Download File" height="13"> </span>  <span class="file-delete" data-blockid ="fileblock_'
+                                             + pendingreqid + '_' + j + '" data-documentid ="' + jsonp.documentList[j].documentID + '" data-documentname ="' + jsonp.documentList[j].documentName + '" style="cursor:pointer;">'
+                                             + ' <img src="images/x-button.svg" data-toggle="tooltip" title="Delete File"></span>'
+                                             + '</span>';
+                                     }
+
+                                 }
+
+                                 html1 = html1 + ' </span> </span> </p> ';
+                             }
+                             else {
+                                 html1 = html1 + ' <p id="files-area_' + pendingreqid + '" style="display: none"> <span id="filesList_' + pendingreqid + '"> <span id="files-names_' + pendingreqid + '"></span> </span> </p>';
+                             }
+
+
+                             html1 = html1 + ' <label for="fileupload_' + pendingreqid + '" class="fileUploadBtnWrap">'
+                                 + ' <a class="fileUploadBtn" role="button" aria-disabled="false">Attach </a>'
+                                 + '</label>'
+                                 + '<input type="file" name="files[]" class="attachment" onclick="this.value=null;" id="fileupload_' + pendingreqid
+                                 + '" multiple style="visibility: hidden; position: absolute;" />'
+                                 + '<label class="fileSize font-12 text-generic pl-1 Regular " style="line-height:normal;">'
+                                 + 'Only zip, pdf, doc, docx, xlsx, txt, jpeg , jpg files of size less than 30MB are allowed</span>'
+                                 + '</div></td>'
+                                 + '<td class="" data-title="Comments"> <div class="form-group w-100 mb-0">'
+                                 + '<a href="javascript:void(0);" id="chthistory_' + pendingreqid
+                                 + '" data-requirementtransid="' + intRequirementTransID + '" class="chatHistory">'
+                                 + '<img src="images/historyIcon.svg" height="16" alt="" data-toggle="tooltip" title="Comment History"></a>'
+                                 + '<textarea name="" id="Extcomments_' + pendingreqid + '" class="reqComment form-control font-12" cols="30" rows="3"></textarea>'
+                                 + '</div></td></tr></tbody></table></div></div></div></div>';
+
+
+
+
+
+
+                         }
+                         else if (RequirementStatusID == 2 || RequirementStatusID == 4 || RequirementStatusID == 3) {
+                             var det = '';
+                            // console.log("Swati")
+
+                             if (jsonp.pendingRequirementList[i].requirementDetail.length > 100) {
+                                 det = jsonp.pendingRequirementList[i].requirementDetail.substring(0, 100)
+                                     + ' <a href="javascript:void(0);" class="mt-n1 detailsViewClick" '
+                                     + 'data-RequestName="' + jsonp.pendingRequirementList[i].requirementName
+                                    //+ '" data-Requirementdetails="' + jsonp.pendingRequirementList[i].requirementDetails
+                                     //+ '" data-AcceptableDocuments="' + jsonp.pendingRequirementList[i].acceptableDocuments
+                                 + '" data-Reqtransid="' + jsonp.pendingRequirementList[i].caseRequirementID
+                                     + '" data-toggle="modal" data-target="#detailViewModal">read more.....</a>';
+
+                             }
+                             else {
+                                 det = jsonp.pendingRequirementList[i].requirementDetail;
+                             }
+                             var html1 = ' <div class="card cardrow" data-reqstatus="' + jsonp.pendingRequirementList[i].requirementStatusID + '"  data-reqid="' + pendingreqid + '"data-reqtransid="' + intRequirementTransID + '"> <div class="card-header bg-white " id="heading_' + pendingreqid + '"><h2 class="mb-0">'
+                                 + ' <button type="button"';
+                             if (i == 0) {
+                                 html1 = html1 + ' class="tableRow btn btn-link"';
+                             }
+                             else {
+                                 html1 = html1 + ' class="tableRow btn btn-link collapsed"';
+                             }
+                             html1 = html1 + 'data-toggle="collapse" data-target="#collapse_' + pendingreqid + '">' +
+                                 '<i class="fa fa-chevron-circle-down"></i> <span class="accordionHead">' + jsonp.pendingRequirementList[i].requirementName + ' </span> </button>' +
+                                 ' <a href="javascript:void(0);" class="mt-n1 detailsViewClick" '
+                                 + 'data-RequestName="' + jsonp.pendingRequirementList[i].requirementName
+                                 //+ '" data-Requirementdetails="' + jsonp.pendingRequirementList[i].requirementDetails
+                                 //+ '" data-AcceptableDocuments="' + jsonp.pendingRequirementList[i].acceptableDocuments
+                             + '" data-Reqtransid="' + jsonp.pendingRequirementList[i].caseRequirementID
+                                 + '"data-toggle="modal" data-target="#detailViewModal"><img src="images/infoIcon.svg" height="18" alt=""></a>  </h2> </div> <div id="collapse_' + pendingreqid + '" ';
+                             if (i == 0) {
+                                 html1 = html1 + 'class="collapse show"';
+                             }
+                             else {
+                                 html1 = html1 + 'class="collapse"';
+                             }
+                             html1 = html1 + ' aria-labelledby="heading_' + pendingreqid + '" data-parent="#accordionExample">' +
+                                  '  <div class="card-body"><div id="divAttribute_'+pendingreqid+'"  style="display:none">  <hr style="border: 1px solid #ccc; margin-top: 20px; margin-bottom: 20px;"> </div> <div class="tableBody" style="padding-top: 20px;"> <table class="table m-0" style="margin-top: 20px;"> <thead class="Regular"> <tr> ' +
+                                 '<th class="" width="20%"> Requirement Details </th>' +
+                                 ' <th width="25%"> Instructions </th>' +
+                                 '<th width="25%"> Documents </th>' +
+                                 '  <th width="30%">External Comments </th> ' +
+                                 '  </tr> </thead > <tbody>  <tr> ' +
+                                 //' <td class="" data-title="Requirement Details"> ' + jsonp.pendingRequirementList[i].requirementDetails + ' </td>' +
+                                 ' <td class="" data-title="Requirement Details"> ' + det + ' </td>' +
+                                 ' <td class="" data-title="Instructions">' + jsonp.pendingRequirementList[i].comment + ' </td>' +
+                                 ' <td class="" data-title="Documents">' +
+
+                                 ' <div class="fileUploadWrapper">';
+
+                             if (jsonp.documentList.length > 0) {
+                                 html1 = html1 + ' <p id="files-area_' + pendingreqid + '"> <span id="filesList_' + pendingreqid + '">'
+                                     + ' <span id="files-names_' + pendingreqid + '">';
+                                 for (var j = 0; j < jsonp.documentList.length; j++) {
+
+                                 if (jsonp.pendingRequirementList[i].casePendingRequirementID == jsonp.documentList[j].casePendingRequirementID) {
+                                         var docName = jsonp.documentList[j].documentName;
+                                         if (docName.length > 35) { docName = docName.substring(0, 35) + '...'; }
+
+                                         html1 = html1 + '<span class="file-block" id="fileblock_' + pendingreqid + '_' + j + '">'
+                                             + ' <span class="name font-weight-normal pr-2 font-12" data-toggle="tooltip" title="' + jsonp.documentList[j].documentName + '">' +
+                                             docName + '</span> <span class="file-download mr-2 ml-n2" data-documentid ="' + jsonp.documentList[j].documentID + '" data-documentname ="' + jsonp.documentList[j].documentName + '" style="cursor:pointer;"> <img src="images/downloadIcon.svg" data-toggle="tooltip" title="Download File" height="13"> </span>  <span class="file-delete disabled" data-blockid ="fileblock_'
+                                             + pendingreqid + '_' + j + '" data-documentid ="' + jsonp.documentList[j].documentID + '" data-documentname ="' + jsonp.documentList[j].documentName + '" style="cursor:pointer;display:none;">'
+                                             + ' <img src="images/x-button.svg" data-toggle="tooltip" title="Delete File"></span>'
+                                             + '</span>';
+                                     }
+
+                                 }
+
+                                 html1 = html1 + ' </span> </span> </p> ';
+                             }
+                             else {
+                                 html1 = html1 + ' <p id="files-area_' + pendingreqid + '" style="display: none"> <span id="filesList_' + pendingreqid + '"> <span id="files-names_' + pendingreqid + '"></span> </span> </p>';
+                             }
+
+
+                             html1 = html1 + ' <label for="fileupload_' + pendingreqid + '" class="fileUploadBtnWrap disabled" style="display:none;">' +
+                                 ' <a class="fileUploadBtn" role="button" aria-disabled="false">Attach </a>' +
+                                 '</label>' +
+                                 '<span class="fileSize font-10 text-danger pl-2 Regular" style="display:none;"> Max Size: 30 MB</span>'+
+                                 '<input type="file" name="files[]" class="attachment" onclick="this.value=null;" id="fileupload_'
+                                 + pendingreqid + '" multiple style="visibility: hidden; position: absolute;" />' +
+                                 '</div>   </td>' +
+
+                                 '<td class="" data-title="External comments"> <div class="form-group w-100 mb-0">' +
+
+                                 ' <a href="javascript:void(0);" id="chthistory_' + pendingreqid + '" class="chatHistory"  data-requirementtransid="' + intRequirementTransID +'" ><img src="images/historyIcon.svg" height="16" alt="" data-toggle="tooltip" title="Comment History"></a>' +
+                                 ' <textarea name="" id="Extcomments_' + pendingreqid + '" class="reqComment form-control font-12 disabled" cols="30" rows="3"></textarea>' +
+                                 '</div>   </td>  </tr> </tbody>   </table>  </div></div>  </div>   </div>';
+                         }
+                         html = html +html1;
+
+
+                     }
+
+                     $("#accordionExample").append(html);
+
+
+              for (var i = 0; i < jsonp.pendingRequirementList.length; i++) {
+             let pendingreqid = jsonp.pendingRequirementList[i].casePendingRequirementID;
+             let intRequirementTransID = jsonp.pendingRequirementList[i].caseRequirementID;
+
+             $("#Extcomments_" + pendingreqid).val(jsonp.pendingRequirementList[i].clientComment || '');
+
+          // filter listAttribute on client
+
+            var listAttribute = jsonp.requirementMaster.listAttribute.filter(x => x.intCaseRequirementTransID === intRequirementTransID);
+
+         // MasterValues from jsonp
+        // console.log(jsonp);
+          if(listAttribute.length>0 && listAttribute!=null){
+
+
+         var MasterValues = jsonp.requirementMaster.masterValues;
+
+             var pendingRequirementMaster = {
+             listAttribute: listAttribute,
+             MasterValues: MasterValues,
+             intMaxRowno:jsonp.requirementMaster.intMaxRowno,
+             intMinRowno:jsonp.requirementMaster.intMinRowno,
+             isDummyRefrence:jsonp.requirementMaster.isDummyRefrence
+         };
+
+         // Build PendingRequirementMaster object
+             var pendingRequirementDataList = {
+             intCaseID: jsonp.intCaseID,
+             vcrUniqueID: jsonp.vcrUniqueID,
+             LegalName: jsonp.LegalName,
+             EntityStatusId: jsonp.EntityStatusId,
+             ElectronicSubmissionDeclaration: jsonp.ElectronicSubmissionDeclaration,
+             ElectronicRecipientStatement: jsonp.ElectronicRecipientStatement,
+             PendingRequirementList: [], // optional, add if needed
+             DocumentList: [],           // optional, add if needed
+             RequirementMaster: pendingRequirementMaster
+         };
+
+             var partialHtml='';
+          $.ajax({
+               url: "@Url.Action("RenderRequirementPartial", "PendingRequirements")",
+               type: 'POST',
+               headers: { "RequestVerificationToken": $('input[name="__RequestVerificationToken"]').val() },
+              data :JSON.stringify(pendingRequirementDataList),
+                 async: false,
+               dataType: 'html',
+               beforeSend: function () {
+                     $("#pageLoad").show();
+                 },
+             contentType: 'application/json; charset=utf-8',
+             success: function (partialHtml) {
+               $('#divAttribute_' + pendingreqid).html(partialHtml);
+                $('#divAttribute_' + pendingreqid).css("display","block");
+             }
+             });
+
+
+         $('#hdnwithAttributeRequest').val(1);
+           var collapseElements = document.querySelectorAll('.collapse');
+         collapseElements.forEach(el => {
+             new bootstrap.Collapse(el, { toggle: false });
+         });
+         }
+         else{
+
+             $('#hdnwithAttributeRequest').val(0)
+         }
+
+         }
+
+                     var a = localStorage.getItem('currentOpenRow');
+                     //alert(a);
+
+                    if (a != null && a != '' && a!= undefined) {
+                        //collapse_15
+                        var CId = a.substr((a.lastIndexOf('_') + 1));
+                        // $('.collapse').remveClass('show'); //commented because attributes are not showing after page refresh
+                        //alert('#collapse_' + CId);
+
+                         $('button.tableRow').each(function (index, element) {
+                             $(element).addClass('collapsed');
+                             if ($(element).attr('data-target').indexOf(CId) > -1 ) {
+                                 $(element).removeClass('collapsed');
+                             }
+                         });
+
+                         $('#collapse_' + CId).addClass('show');
+                     }
+
+                     // Added by ankita more
+                     $('.tableRow').on('click', function () {
+                         //alert($(this).attr('data-target'));
+                         var currentOpenRow = $(this).attr('data-target');
+                         localStorage.setItem('currentOpenRow',currentOpenRow);
+                     });
+
+                     $('[data-toggle="tooltip"]').tooltip({
+                         trigger: 'hover',
+
+                     });
+
+                     // Add minus icon for collapse element which is open by default
+                     $(".collapse.show").each(function () {
+
+                         $(this).prev(".card-header").find(".fa").addClass("fa-chevron-circle-up").removeClass("fa-chevron-circle-down ");
+                     });
+
+                     // Load saved acknowledgement values and pre-fill inputs
+                     var entityIdForAck = localStorage.getItem('entityId');
+                     if (entityIdForAck) {
+                         $.ajax({
+                             url: '@Url.Action("GetAcknowledgement", "PendingRequirements")',
+                             type: 'GET',
+                             data: { entityId: entityIdForAck },
+                             success: function (response) {
+                                 if (response.success) {
+                                     if (response.ackDate) $('#ackDate').datepicker('update', response.ackDate);
+                                     if (response.ackName) $('#ackName').val(response.ackName);
+                                     if (response.ackTitle) $('#ackTitle').val(response.ackTitle);
+                                 }
+                             }
+                         });
+                     }
+
+                     // Preview button click handler
+                     $('#btnPreview').on('click', function () {
+                         var ackDate = $('#ackDate').val().trim();
+                         var ackName = $('#ackName').val().trim();
+                         var ackTitle = $('#ackTitle').val().trim();
+                         var intCaseID = localStorage.getItem('intCaseID');
+                         var entityId = localStorage.getItem('entityId');
+                         var previewData = {
+                             intCaseID: intCaseID,
+                             entityId: entityId,
+                             ackDate: ackDate,
+                             ackName: ackName,
+                             ackTitle: ackTitle
+                         };
+                         $('#btnPreview').prop('disabled', true);
+                         $('#btnPreviewText').text('Generating...');
+                         $('#btnPreviewLoader').show();
+
+                         $.ajax({
+                             url: '@Url.Action("PreviewDocument", "PendingRequirements")',
+                             type: 'POST',
+                             headers: { "RequestVerificationToken": $('input[name="__RequestVerificationToken"]').val() },
+                             data: previewData,
+                             xhrFields: { responseType: 'blob' },
+                             success: function (blob) {
+                                 var blobUrl = window.URL.createObjectURL(blob);
+                                 window.open(blobUrl, '_blank');
+                                 previewClickedSuccessfully = true;
+                                 $('#btnSendForSignature').prop('disabled', false);
+                             },
+                             error: function () {
+                                 alert('Error generating preview. Please try again.');
+                             },
+                             complete: function () {
+                                 $('#btnPreview').prop('disabled', false);
+                                 $('#btnPreviewText').text('Preview');
+                                 $('#btnPreviewLoader').hide();
+                             }
+                         });
+                     });
+
+                     $('#btnAckSave').on('click', function () {
+                         $('#btnAckSave').prop('disabled', true);
+                         $('#btnAckSaveText').text('Saving...');
+                         $('#btnAckSaveLoader').show();
+                         var entityId = localStorage.getItem('entityId');
+                         var ackDate = $('#ackDate').val().trim();
+                         var ackName = $('#ackName').val().trim();
+                         var ackTitle = $('#ackTitle').val().trim();
+                         setTimeout(function () {
+                         // Trigger main save button functionality
+                         $('#btnSave').trigger('click');
+                         $.ajax({
+                             url: '@Url.Action("SaveAcknowledgement", "PendingRequirements")',
+                             type: 'POST',
+                             dataType: 'json',
+                             headers: { "RequestVerificationToken": $('input[name="__RequestVerificationToken"]').val() },
+                             data: { entityId: entityId, ackDate: ackDate, ackName: ackName, ackTitle: ackTitle },
+                             success: function (response) {
+                                 if (response.success) {
+                                     $('#alertpopupbodysuccess').empty().append('Data saved successfully.');
+                                     $('#alertpopupsuccess').modal('show');
+                                     setTimeout(function () { $('#alertpopupsuccess').modal('hide'); }, 2000);
+                                     ackSavedSuccessfully = true;
+                                     previewClickedSuccessfully = false;
+                                     $('#btnSendForSignature').prop('disabled', true);
+                                     togglePreviewBtn();
+                                 } else {
+                                     $('#alertpopupbodyerror').empty().append('Save failed: ' + response.message);
+                                     $('#alertpopuperror').modal('show');
+                                 }
+                             },
+                             error: function () {
+                                 toastr.error('An error occurred while saving acknowledgement.');
+                             },
+                             complete: function () {
+                                 $('#btnAckSaveText').text('Save');
+                                 $('#btnAckSaveLoader').hide();
+                             }
+                         });
+                         }, 50);
+                     });
+
+                     // Send for Signature — show confirmation modal
+                     $('#btnSendForSignature').on('click', function () {
+                         $('#modalSendForSignature').modal('show');
+                     });
+
+                     $('#btnAckSubmit').on('click', function () {
+                         $('#btnNext').trigger('click');
+                     });
+
+                 function disableAcknowledgeSection() {
+                     $('#ackCheckbox').prop('disabled', true);
+                     $('#ackTitle').prop('disabled', true);
+                     $('#ackName').prop('disabled', true);
+                     $('#ackDate').prop('disabled', true);
+                     $('#btnPreview').prop('disabled', true);
+                     $('#btnAckSave').prop('disabled', true);
+                     $('#btnAckSubmit').prop('disabled', true);
+                     $('#btnSendForSignature').prop('disabled', true);
+                 }
+
+                     // Confirmation Yes — call SendForSignature action
+                     $('#btnConfirmSendSignature').on('click', function () {
+                         $('#modalSendForSignature').modal('hide');
+                         var entityId = localStorage.getItem('entityId');
+                         var intCaseID = localStorage.getItem('intCaseID');
+                         $("#pageLoad").show();
+                         $.ajax({
+                             url: '@Url.Action("SendForSignature", "PendingRequirements")',
+                             type: 'POST',
+                             headers: { "RequestVerificationToken": $('input[name="__RequestVerificationToken"]').val() },
+                             data: { entityId: entityId, intCaseID: intCaseID },
+                             success: function (response) {
+                                 $("#pageLoad").hide();
+                                 if (response.success) {
+                                    $('#collapseAck').find('input, select, textarea, button').prop('disabled', true);
+                                     $('#alertpopupsuccess').modal('show');
+                                     $('#alertpopupbodysuccess').empty().append('Document sent for signature successfully.');
+                                     disableAcknowledgeSection();
+                                 } else {
+                                         $('#collapseAck').find('input, select, textarea, button').prop('disabled', false);
+                                     toastr.error('Failed to send: ' + response.message);
+                                 }
+                             },
+                             error: function () {
+                                 $("#pageLoad").hide();
+                                 toastr.error('An error occurred while sending for signature.');
+                             }
+                         });
+                     });
+
+                     // Toggle plus minus icon on show hide of collapse element
+                     $(".collapse").on('show.bs.collapse', function () {
+
+                         $(this).prev(".card-header").find('button').addClass('collapsed');
+                         $(this).prev(".card-header").find('h2').next().removeClass('show');
+                         $(this).prev(".card-header").find(".fa").removeClass("fa-chevron-circle-down").addClass("fa-chevron-circle-up");
+                     }).on('hidden.bs.collapse', function () {
+
+                         $(this).prev(".card-header").find(".fa").removeClass("fa-chevron-circle-up").addClass("fa-chevron-circle-down ");
+                     });
+                 }
+         }
+
+
+         @*$('body').on('click', '.FundDetails', function () {
+        //
+        //var intCaseID = $("#SpDisplayID").text();
+         $.ajax({
+            type: "GET",
+            url: "@Url.Action("GetOutReachFundDetailsData", "PendingRequirements")",
+             headers: { "RequestVerificationToken": $('input[name="__RequestVerificationToken"]').val() },
+            data: {
+                'DisplayID': $("#SpDisplayID").text(),
+                'actionowner': ''
+             },
+             async: false,
+             success: function (response) {
+                 //
+                 var data = response;
+                 var table = $('#tblFundData').DataTable({
+                     "ordering": true,
+                     "responsive": true,
+                     "aaData": data,
+                     columns: [
+                         { data: "fundName" },
+                         { data: "commitment" },
+                         { data: "commitmentDate" }
+                     ],
+                     searching: false,
+                     "bLengthChange": true,
+                     "bAutoWidth": true,
+                     scrollY: true,
+                     scrollX: true,
+                     scrollCollapse: true,
+                     paging: false,
+                     fixedColumns: true,
+                     "info": false,
+                     language: {
+                         "paginate": {
+                             "previous": "<i class='fa fa-angle-left mr-2'></i>   Prev",
+                             "next": "Next  <i class='fa fa-angle-right ml-2'></i>"
+                         },
+
+                         "sSearch": '<a class="btn searchBtn" id="searchBtn"><i class="fa fa-search"></i></a>',
+                         searchPlaceholder: "Search..."
+                     },
+                     "bDestroy": true,
+                 });
+
+                 $('#ModalFundDetails').on('shown.bs.modal', function () {
+                     $($.fn.dataTable.tables(true)).DataTable()
+                         .columns.adjust()
+                         .responsive.recalc();
+                 })
+
+                 $('#ModalFundDetails').modal('toggle');
+                 $('#ModalFundDetails').modal('show');
+
+                 },
+                 error: function (err) {
+
+                 }
+        });
+    });*@
+
+         $('body').on('click', '.chatHistory', function () {
+
+             var id = $(this).attr('id');
+                 var Casependingrequirementid = id.replace("chthistory_", "");
+             var Caserequirementtransid = $(this).attr('data-requirementtransid');
+                 if (Casependingrequirementid != "") {
+
+                 $.ajax({
+                 type: "GET",
+                 contentType: "application/json; charset=utf-8",
+                 url: "@Url.Action("GetChatHistory", "PendingRequirements")",
+                 headers: { "RequestVerificationToken": $('input[name="__RequestVerificationToken"]').val() },
+                 async: false,
+                         dataType: 'html',
+                 data: {
+                             "intCasePendingRequirementID": Casependingrequirementid, "CaseRequirementTransID": Caserequirementtransid
+                 },
+                 beforeSend: function () {
+                     $("#pageLoad").show();
+                 },
+                 success: function (response) {
+                     if (response != "") {
+                         var jsonp = jQuery.parseJSON(response);
+                         if (jsonp.errormsg != null) {
+                             $('#alertpopuperror').modal('show');
+                             $('#alertpopupbodyerror').empty();
+                             $('#alertpopupbodyerror').append(jsonp.errormsg);
+                             setTimeout(function () {
+                                 // call Errorok
+                                 $('#Errorok').click();
+                             }, 3000);
+                         }
+                         else {
+                             if (jsonp.chatHistoryDetails.length > 0) {
+                                 $("#chrequirementname").empty().append(jsonp.requirementName);
+                                 $("#chdatedisplay").empty().append(jsonp.dateDisplay);
+                                 BindChatBox(jsonp.chatHistoryDetails);
+                                 $('#chatHistoryModal').modal('toggle');
+                                 $('#chatHistoryModal').modal('show');
+                             }
+                             else {
+                                 $('#alertpopuperror').modal('show');
+                                 $('#alertpopupbodyerror').empty();
+                                 $('#alertpopupbodyerror').append("No comment to display!");
+                                 setTimeout(function () {
+                                     // call Errorok
+                                     $('#Errorok').click();
+                                 }, 3000);
+                             }
+                         }
+                     }
+                 },
+
+                 error: function (xhr, ajaxOptions, thrownError) {
+
+                   }
+
+               });
+                 $("#pageLoad").fadeOut();
+             }
+         });
+
+         $('body').on('click', '.detailsViewClick', function () {
+             var RequestName = $(this).attr('data-RequestName');
+             //var Requirementdetails = $(this).attr('data-Requirementdetails');
+             //var AcceptableDocuments = $(this).attr('data-AcceptableDocuments');
+             var reqtransid = $(this).attr('data-Reqtransid');
+
+             //alert(reqtransid);
+
+              $.ajax({
+                 type: "GET",
+                 url: "@Url.Action("GetPendingRequirementDetail", "PendingRequirements")",
+                 headers: { "RequestVerificationToken": $('input[name="__RequestVerificationToken"]').val() },
+                 data: {
+                     "CaseRequirementTransID": reqtransid
+                 },
+                 async: false,
+                 success: function (response) {
+                     //console.log(response);
+                     if (response != null) {
+                         var jsonp = response;
+                         $('#spnRequestName').text(RequestName);
+                         $('#spnRequirementdetails').empty().append(jsonp.requirementDetail);
+                         $('#spnAcceptableDocuments').empty().append(jsonp.acceptableDocument);
+                     }
+                 },
+                 error: function () {
+                     var entries = formData1.entries();
+                     for (var pair of entries) {
+                         formData1.delete(pair[0]);
+                     }
+                 },
+             });
+
+         });
+
+            function BindChatBox(chatHistoryDetails) {
+            var html = '';
+            for (var i = 0; i < chatHistoryDetails.length; i++) {
+                var html1 = '';
+
+                // Encode user-supplied comment before inserting into HTML
+                var safeComment = $('<div>').text(chatHistoryDetails[i].comment || '').html();
+
+                //if (chatHistoryDetails[i].commentFrom != "Outreach" && chatHistoryDetails[i].comments != "") {
+                //    html1 = ' <li class="you"> <div class="entete"> <span class="status  userInitial mr-2">'
+                //        //+ chatHistoryDetails[i].name
+                //        + 'A'
+                //        + '</span> <div>'
+                //        + '<h2 class="Bold">'
+                //        + 'Analyst'
+                //        //+ chatHistoryDetails[i].commentBy
+                //        + '</h2>  <h3>' + chatHistoryDetails[i].commentDate +
+                //        '</h3> </div> </div>  <div class="triangle"></div>  <div class="message">' + chatHistoryDetails[i].comments +
+                //        '</div>  </li>';
+                //}
+                //else if (chatHistoryDetails[i].commentFrom == "Outreach" && chatHistoryDetails[i].comments != "") {
+                //    html1 = ' <li class="me"> <div class="entete justify-content-end"> <div>  <h2 class="Bold">'+
+                //        chatHistoryDetails[i].commentBy + '</h2>  <h3>' + chatHistoryDetails[i].commentDate +
+                //        '</h3> </div> <span class="status  userInitial ml-2">'+ chatHistoryDetails[i].name +'</span> </div>  <div class="triangle"></div>  <div class="message">' + chatHistoryDetails[i].comments +
+                //        '</div>  </li>';
+                //}
+                if (chatHistoryDetails[i].commentFrom == "Eclerx" && chatHistoryDetails[i].comment != "") {
+                    html1 = ' <li class="you"> <div class="entete"> <span class="status  userInitial mr-2">'
+                        + 'A'
+                        + '</span> <div>'
+                        + '<h2 class="Bold">'
+                        + 'Analyst'
+                        + '</h2>  <h3>' + chatHistoryDetails[i].commentDate +
+                        '</h3> </div> </div>  <div class="triangle"></div>  <div class="message">'
+                        + safeComment +
+                        '</div>  </li>';
+                }
+                else if (chatHistoryDetails[i].commentFrom == "Client" && chatHistoryDetails[i].comment != "") {
+                    html1 = ' <li class="me"> <div class="entete justify-content-end"> <div>  <h2 class="Bold">' +
+                        chatHistoryDetails[i].commentBy + '</h2>  <h3>' + chatHistoryDetails[i].commentDate +
+                        '</h3> </div> <span class="status  userInitial ml-2">' + chatHistoryDetails[i].name +
+                        '</span> </div>  <div class="triangle"></div>  <div class="message">'
+                        + safeComment +
+                        '</div>  </li>';
+                }
+
+                html = html + html1;
+            }
+
+            $("#chat").empty().append(html);
+        }
+
+         $("body").on("click", "#Successok", function () {
+             $('#alertpopupsuccess').modal('hide');
+
+             location.reload(true);
+         });
+
+         $("body").on("click", "#modelsubmitclose", function () {
+             $('#modalSuccessful').modal('hide');
+
+             location.reload(true);
+         });
+
+         $("body").on("click", "#Errorok", function () {
+             $('#alertpopuperror').modal('hide');
+             // location.reload(true);
+         });
+
+         $("body").on("click", "#EsubmitClose", function () {
+             // location.reload(true);
+             $('#eSubmitModal').modal('hide')
+         });
+
+         $('#customCheck').on('click', function () {
+             var checked = $('#customCheck').prop('checked');
+             if (checked == true) {
+                 $('#btnmodelnext').prop('disabled', false);
+             }
+             else if (checked == false) {
+                 $('#btnmodelnext').prop('disabled', true);
+             }
+         });
+
+         $('#btnCloseConfirmation').on('click', function () {
+             //$('#confirmationModal').addClass('fade');
+             //$('#confirmationModal').hide();
+             $('#confirmationModal').modal('hide');
+             //location.reload(true);
+         });
+
+         $('#btnNo').on('click', function () {
+             //$('#confirmationModal').addClass('fade');
+             //$('#confirmationModal').hide();
+             $('#confirmationModal').modal('hide');
+             //location.reload(true);
+         });
+
+          function  getClientOutreachData(Action){
+               SaveCaptureData=[];
+               var objDatacaptureData = null;
+
+            // Single Value attribute
+              $("[name='vcrUpdatedValue']").each(function () {
+
+                 let updatedValue = $(this).val();
+
+                 // Check if the updatedValue is an array, and if so, join it into a string
+                 if (Array.isArray(updatedValue)) {
+                     updatedValue = updatedValue.join(',');
+                 }
+                 // var requirementTransID = parseInt($(this).find('[name="hdnRequirementTransID"]').val());
+                  var requirementTransID = parseInt($(this).parent().find('[name="hdnRequirementTransID"]').val());
+                 objDatacaptureData = {
+
+                      intCasePendingRequirementID:requirementTransID,//parseInt(pendingReqID),
+                     intAttributeID: parseInt($(this).attr('data-attr')),
+                     // PresentValue:'',
+                     // UpdatedValue:'',
+                     OutreachValue: updatedValue,
+                     SectionID:0,
+                     RowID: 1,
+                      RequirementTransId: parseInt(requirementTransID),
+                     NextAction: Action,
+                     IsMultiple: false,
+                     intActionStatus: 0
+                 };
+                 SaveCaptureData.push(objDatacaptureData);
+             });
+        $('.tblParty').each(function () {
+
+            // const $divParty = $(this);
+            // const $table = $divParty.find("table[id^='tblParty_']");
+            var id=$(this)[0].id
+            var sectionno=id.split('_')[1];
+
+            if (!$(this).hasClass('dummyreference')) {
+
+                $(this).find('tbody tr').each(function () {
+
+                    const $tr = $(this);
+                      const intActionstatus = $tr.find('.deletenewaddrow').length > 0 ? 2 : 1;
+
+                    $tr.find("td").each(function () {
+
+                        const $td = $(this);
+                        const rowId = parseInt($td.find("#hdnRowID").val());
+
+                        if (rowId > 0) {
+
+                            let updatedValue = $td.find("[name='strOutreachvalue']").val();
+                            let intAtributeID = $td.find("#hdnAttrid").val();
+
+                            if (Array.isArray(updatedValue)) {
+                                updatedValue = updatedValue.join(',');
+                            }
+
+                            var requirementTransID = parseInt(
+                                $td.find('[name="hdnRequirementTransID"]').val()
+                            );
+
+                            const objDatacaptureData = {
+                                intCasePendingRequirementID: requirementTransID,
+                                intAttributeID: parseInt(intAtributeID),
+                                OutreachValue: updatedValue,
+                                SectionID: parseInt(sectionno),
+                                RowID: rowId,
+                                RequirementTransId: requirementTransID,
+                                NextAction: Action,
+                                IsMultiple: true,
+                                intActionStatus: intActionstatus
+                            };
+
+                            SaveCaptureData.push(objDatacaptureData);
+                           
+
+                        }
+                    });
+                });
+            }
+        });
+             //muti value attribute
+             // if ($('#DivParty').find(!$('#tblParty').hasClass('dummyreference'))) {
+             // $('#DivParty').find($('#tblParty tbody tr')).each(function () {
+
+             //     const $tr = $(this);
+
+             //     // Check if this row contains the class
+             //     const intActionstatus = $tr.find('.deletenewaddrow').length > 0 ? 2 : 1;
+
+             //     $tr.find("td").each(function () {
+
+             //         const $td = $(this);
+
+             //         const rowId = parseInt($td.find("#hdnRowID").val());
+
+             //         if (rowId > 0) {
+
+             //             let updatedValue = $td.find("[name='strOutreachvalue']").val();
+             //             let intAtributeID = $td.find("#hdnAttrid").val();
+
+             //             if (Array.isArray(updatedValue)) {
+             //                 updatedValue = updatedValue.join(',');
+             //              }
+             //              var requirementTransID = parseInt($(this).find('[name="hdnRequirementTransID"]').val());
+             //             const objDatacaptureData = {
+             //                  intCasePendingRequirementID: requirementTransID ,//parseInt(pendingReqID),
+             //                 intAttributeID: parseInt(intAtributeID),
+             //                   // PresentValue:'',
+             //                   // UpdatedValue:'',
+             //                 OutreachValue: updatedValue,
+             //                 SectionID:  parseInt($('#hdnSectionNo').val()),
+             //                 RowID: rowId,
+             //                  RequirementTransId: parseInt(requirementTransID),
+             //                 NextAction: Action,
+             //                 IsMultiple: true,
+             //                 intActionStatus: intActionstatus
+             //             };
+
+             //             SaveCaptureData.push(objDatacaptureData);
+             //             console.log("multiple Req", objDatacaptureData);
+             //         }
+             //     });
+             // });
+
+
+
+
+
+         console.log(SaveCaptureData)
+          return SaveCaptureData;
+         }
+
+          function ValidateRequirementEvidence(){
+              var intCaseID = localStorage.getItem('intCaseID');
+              var isValid = true;
+                $.ajax({
+                 type: "Post",
+                 url: "@Url.Action("ValidateRequirementEvidence", "PendingRequirements")",
+                 headers: { "RequestVerificationToken": $('input[name="__RequestVerificationToken"]').val() },
+                 data: {
+                     "intCaseID": parseInt(intCaseID)
+                 },
+                 async: false,
+                 success: function (response) {
+                     //console.log(response);
+                     if (response != null  && response.errormsg!=null) {
+
+                         // console.log(response.vcrRequirementName)
+                         // console.log(response.errormsg);
+                         $('#tblSignoff >tbody').html('');
+                         $('#tblSignoff >tbody').append('<tr><td>'+response.vcrRequirementName+'</td><td>'+response.errormsg+'</td></tr>')
+                          $('#DivSignoff').modal('toggle');
+                          $('#DivSignoff').modal('show');
+                         isValid = false;
+                     }
+                     else{
+                         isValid = true;
+                     }
+                 },
+                 error: function () {
+
+                 },
+             });
+             return isValid;
+             }
+
+    function funDrpCountryChange(countryId, stateId) {
+
+    var selectedCountryId = $('#vcrUpdatedValue-' + countryId).val();
+    var stateDropdown = $('#vcrUpdatedValue-' + stateId);
+
+    // Remove validation if country is selected
+    if (selectedCountryId) {
+        $('#vcrUpdatedValue-' + countryId)
+            .closest('.form-group')
+            .removeClass('is-invalid');
+    }
+
+    // Preserve current state selection
+    var selectedStateId = stateDropdown.val();
+
+    // Reset state dropdown
+    stateDropdown.empty().append(
+        $('<option>', {
+            value: '',
+            text: '-Please select-'
+        })
+    );
+
+    // If no country selected, keep only "-Please select-"
+    if (!selectedCountryId) {
+        stateDropdown.val('');
+
+        if (stateDropdown.hasClass('selectpicker')) {
+            stateDropdown.selectpicker('refresh');
+        }
+        return;
+    }
+
+    $.ajax({
+        type: "GET",
+        url: '@Url.Action("GetStateByCountryById", "PendingRequirements")',
+        data: {
+            intCountryId: selectedCountryId,
+            intParentAttributeID: stateId
+        },
+        success: function (resp) {
+
+            if (resp && resp.length > 0) {
+
+                $.each(resp, function (i, state) {
+                    stateDropdown.append(
+                        $('<option>', {
+                            value: state.stateId,
+                            text: state.stateName
+                        })
+                    );
+                });
+
+                // Restore previous selection only if it exists
+                if (selectedStateId &&
+                    stateDropdown.find("option[value='" + selectedStateId + "']").length > 0) {
+
+                    stateDropdown.val(selectedStateId);
+                }
+                else {
+                    // Otherwise show "-Please select-"
+                    stateDropdown.val('');
+                }
+            }
+            else {
+                // No states returned
+                stateDropdown.val('');
+            }
+
+            if (stateDropdown.hasClass('selectpicker')) {
+                stateDropdown.selectpicker('refresh');
+            }
+        },
+        error: function () {
+            stateDropdown.val('');
+
+            if (stateDropdown.hasClass('selectpicker')) {
+                stateDropdown.selectpicker('refresh');
+            }
+
+            callErrorMSG("Something went wrong!");
+        }
+    });
+}
+
+     $(document).on("change", ".cls_dynamic_change", function () {
+        var fn = $(this).data("function");
+
+        if (!fn) {
+            return;
+        }
+        var fn_arr = fn.replace(')', '').split('(');
+        var fn_args = fn_arr[1].replaceAll("'", "").split(',');
+
+        if (fn_args.length > 3) {
+            var text = fn_arr[1];
+            var text1 = text.split('this')[0].slice(0, -2);
+            var result = text1.replaceAll(",", "|") + "'" + ',this' + text.split('this')[1];
+            var result_args = result.replaceAll("'", "").split(',');
+            fn_args = result_args.map(arg => arg.includes('|') ? arg.replaceAll('|', ',') : arg);
+        }
+
+        fn_args = fn_args.map(item => item == "this" ? this : item);
+
+        window[fn_arr[0]].apply(null, fn_args);
+    });
+
+    function startLoader() 
+    {
+        // loaderCount++;
+        $('#pageLoad').show();
+    }
+
+    function stopLoader() {
+        $('#pageLoad').fadeOut();
+        $("body").removeClass("overflow-hidden");
+           
+    }
+
+</script>
+<script nonce="@Html.ScriptWithNonce()">
+
+    //Party changes - to open details popup on click of party name in party grid
+    // $("#id_AddParty1").on('click', function (e) {
+    //     if ($('#hdnSectionNo').val() == '7') {
+    //         ShowPartyDetails(this, parseInt($('#hdnmaxRowno').val()), uniqueId = 0, ISAddNewParty = true)
+
+    //     }
+    //     else {
+    //         AddParty(this, "Show");
+    //     }
+    // });
+
+    // function AddParty(obj, anyVal, intAutomationRowNumber = 0) {
+    //     var CurrentRequirementTransID = $(this).attr('data-Reqtransid');
+    //     var intCaseID = localStorage.getItem('intCaseID');
+    //     $('.dropdown').removeClass('show');
+    //     $('.dropdown-menu').removeClass('show');
+    //     var intRowNo = 0;
+    //     if ($('#hdnSectionNo').val() == '7') {
+    //         if (anyVal != undefined) {
+    //             if (anyVal != '' && anyVal != null && anyVal == 'Show') {
+    //                 intRowNo = parseInt($('#hdnmaxRowno').val()) + 1;
+    //                 $('#hdnmaxRowno').val(intRowNo);
+    //                 isAddNewClicked = true;
+
+    //                 CallAjaxWithDataEncodeURI_Loader(
+    //                     DCAjaxURL.AddRowParty,
+    //                     null,
+    //                     { RequirementTransID: parseInt(CurrentRequirementTransID), CaseID: parseInt(intCaseID), RowID: parseInt(intRowNo) },
+    //                     "Post",
+    //                     function (response) {
+    //                         if (response != 'inserted') {
+    //                             return false;
+    //                         }
+    //                         $('#AddDetailsModal').empty();
+    //                         $('#AddDetailsModal').modal('hide');
+    //                         ShowPartyDetails(this, $('#hdnmaxRowno').val(), $("#hdnDCCaseID").val(), 0);
+    //                     },
+    //                     function (error) {
+    //                         LogAjaxErrorJS(error.statusText, 'DynamicDatacapture.js', 'AddParty:AddRowParty');
+    //                     },
+    //                     true
+    //                 );
+    //             }
+
+    //         } else {
+    //             CallAjaxWithDataEncodeURI_Loader(
+    //                 DCAjaxURL.ViewPartyMasterData,
+    //                 null,
+    //                 null,
+    //                 "Post",
+    //                 function (response) {
+    //                     $('#AddDetailsModal').empty();
+    //                     $('#AddDetailsModal').html(response);
+    //                     $('#AddDetailsModal').modal('show');
+    //                     /* $('.selectpicker').selectpicker('refresh');*/
+    //                     sessionStorage.setItem("EditRowNo", '');
+    //                 },
+    //                 function (error) {
+    //                     LogAjaxErrorJS(error.statusText, 'DynamicDatacapture.js', 'AddParty:ViewPartyMasterData');
+    //                 },
+    //                 true
+    //             );
+    //             return false;
+    //         }
+    //     }
+
+    //     else {
+
+    //         if ($("#tblParty tr").length > 1) {
+    //             intRowNo = parseInt($('#hdnmaxRowno').val()) + 1;
+    //             $('#hdnmaxRowno').val(intRowNo);
+    //         }
+    //         else {
+    //             intRowNo = parseInt($('#hdnmaxRowno').val());
+    //             $('#hdnmaxRowno').val(intRowNo);
+    //         }
+
+    //     }
+
+    //     if ($("#hdnIsdummyrefrence").val() == "1" && $("#tblParty").hasClass("dummyreference")) {
+
+    //         $("#tblParty").removeClass("dummyreference");
+
+    //     }
+    //     else if ($("#hdnIsdummyrefrence").val() == "1" && $("#tblParty").hasClass("dummyreference") == false) {
+    //         var intRowNo = $('#hdnmaxRowno').val();
+    //         var $lastRow = $("#tblParty tbody tr:last").clone();
+
+    //         // Clear Alternate Name (text input)
+    //         $lastRow.find('input[type="text"]').val("");
+
+    //         // Clear Alternate Name Type (select)
+    //         $lastRow.find('select').val("");
+    //         // Clear ALL hidden inputs
+    //         $lastRow.find('input[type="hidden"][name="strUpdatedvalue1"]').val("");
+
+    //         // Set RowID = 3 (all hidden RowID inputs in the row)
+    //         $lastRow.find('input[name="RowID"]').val(intRowNo);
+    //         $lastRow.find('input[name="strOutreachvalue"]').val("");
+    //         $lastRow.find('input[name="strUpdatedvalue12"]').val("");
+    //         $lastRow.find('a.cls_DeleteParty').removeClass('cls_DeleteParty').addClass('deletenewaddrow').attr('data-val', intRowNo).attr('id', intRowNo);
+    //         // Append cloned row
+    //         $("#tblParty tbody").append($lastRow);
+
+
+    //     }
+    //     else {
+
+
+
+    //         var $lastRow = $("#tblParty tbody tr:last").clone();
+
+    //         // Clear Alternate Name (text input)
+    //         $lastRow.find('input[type="text"]').val("");
+
+    //         // Clear Alternate Name Type (select)
+    //         $lastRow.find('select').val("");
+    //         // Clear ALL hidden inputs
+    //         $lastRow.find('input[type="hidden"][name="strUpdatedvalue1"]').val("");
+
+    //         // Set RowID = 3 (all hidden RowID inputs in the row)
+    //         $lastRow.find('input[name="RowID"]').val(intRowNo);
+    //         $lastRow.find('input[name="strOutreachvalue"]').val("");
+    //         $lastRow.find('input[name="strUpdatedvalue12"]').val("");
+    //         $lastRow.find('a.cls_DeleteParty').removeClass('cls_DeleteParty').addClass('deletenewaddrow').attr('data-val', intRowNo).attr('id', intRowNo);
+    //         // Append cloned row
+    //         $("#tblParty tbody").append($lastRow);
+    //     }
+    // }
+
+
+</script>

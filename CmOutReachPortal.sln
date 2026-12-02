@@ -1,0 +1,99 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 16
+VisualStudioVersion = 16.0.29728.190
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Presentation", "Presentation", "{17128726-A235-446F-B543-0BA7E94C6BF3}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Core", "Core", "{F1A62D7A-E02D-4FCD-81A7-C300D4EFC4B1}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Infrastructure", "Infrastructure", "{8FBF3745-164B-495F-96E8-C9751AA4C54B}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "CmOutReachPortal.MVC", "CmOutReachPortal.MVC\CmOutReachPortal.MVC.csproj", "{2C166796-CC4C-4646-8FFF-419CAECCA64B}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "CmOutReachPortal.Application", "CmOutReachPortal.Application\CmOutReachPortal.Application.csproj", "{D29C9983-080A-49F1-A45B-D70EF14AE7E7}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "CmOutReachPortal.Domain", "CmOutReachPortal.Domain\CmOutReachPortal.Domain.csproj", "{6DFD23DA-BEEB-4521-A8E4-67A5B1E4D85E}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "CmOutReachPortal.Infra.IoC", "CmOutReachPortal.Infra.IoC\CmOutReachPortal.Infra.IoC.csproj", "{3CCEA721-2EB6-4BCE-AD9B-2606D629DCC3}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "CmOutReachPortal.Infra.Data", "CmOutReachPortal.Infra.Data\CmOutReachPortal.Infra.Data.csproj", "{82D0BE2B-091A-4F1B-A240-3964B8B5BBBE}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "CmOutReachPortal.Infra.LoggerService", "CmOutReachPortal.LoggerService\CmOutReachPortal.Infra.LoggerService.csproj", "{3997B8D7-149F-4456-AC09-C499376E5B5C}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{2C166796-CC4C-4646-8FFF-419CAECCA64B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2C166796-CC4C-4646-8FFF-419CAECCA64B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2C166796-CC4C-4646-8FFF-419CAECCA64B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2C166796-CC4C-4646-8FFF-419CAECCA64B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D29C9983-080A-49F1-A45B-D70EF14AE7E7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D29C9983-080A-49F1-A45B-D70EF14AE7E7}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D29C9983-080A-49F1-A45B-D70EF14AE7E7}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D29C9983-080A-49F1-A45B-D70EF14AE7E7}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6DFD23DA-BEEB-4521-A8E4-67A5B1E4D85E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6DFD23DA-BEEB-4521-A8E4-67A5B1E4D85E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6DFD23DA-BEEB-4521-A8E4-67A5B1E4D85E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6DFD23DA-BEEB-4521-A8E4-67A5B1E4D85E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{3CCEA721-2EB6-4BCE-AD9B-2606D629DCC3}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3CCEA721-2EB6-4BCE-AD9B-2606D629DCC3}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3CCEA721-2EB6-4BCE-AD9B-2606D629DCC3}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3CCEA721-2EB6-4BCE-AD9B-2606D629DCC3}.Release|Any CPU.Build.0 = Release|Any CPU
+		{82D0BE2B-091A-4F1B-A240-3964B8B5BBBE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{82D0BE2B-091A-4F1B-A240-3964B8B5BBBE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{82D0BE2B-091A-4F1B-A240-3964B8B5BBBE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{82D0BE2B-091A-4F1B-A240-3964B8B5BBBE}.Release|Any CPU.Build.0 = Release|Any CPU
+		{3997B8D7-149F-4456-AC09-C499376E5B5C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3997B8D7-149F-4456-AC09-C499376E5B5C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3997B8D7-149F-4456-AC09-C499376E5B5C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3997B8D7-149F-4456-AC09-C499376E5B5C}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{2C166796-CC4C-4646-8FFF-419CAECCA64B} = {17128726-A235-446F-B543-0BA7E94C6BF3}
+		{D29C9983-080A-49F1-A45B-D70EF14AE7E7} = {F1A62D7A-E02D-4FCD-81A7-C300D4EFC4B1}
+		{6DFD23DA-BEEB-4521-A8E4-67A5B1E4D85E} = {F1A62D7A-E02D-4FCD-81A7-C300D4EFC4B1}
+		{3CCEA721-2EB6-4BCE-AD9B-2606D629DCC3} = {8FBF3745-164B-495F-96E8-C9751AA4C54B}
+		{82D0BE2B-091A-4F1B-A240-3964B8B5BBBE} = {8FBF3745-164B-495F-96E8-C9751AA4C54B}
+		{3997B8D7-149F-4456-AC09-C499376E5B5C} = {8FBF3745-164B-495F-96E8-C9751AA4C54B}
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {44ADB35D-5529-43B0-859D-D52D3F919E7D}
+	EndGlobalSection
+	GlobalSection(TeamFoundationVersionControl) = preSolution
+		SccNumberOfProjects = 7
+		SccEnterpriseProvider = {4CA58AB2-18FA-4F8D-95D4-32DDF27D184C}
+		SccTeamFoundationServer = http://arlmsvsstfs01:8080/tfs/product%20development
+		SccLocalPath0 = .
+		SccProjectUniqueName1 = CmOutReachPortal.Application\\CmOutReachPortal.Application.csproj
+		SccProjectTopLevelParentUniqueName1 = CmOutReachPortal.sln
+		SccProjectName1 = CmOutReachPortal.Application
+		SccLocalPath1 = CmOutReachPortal.Application
+		SccProjectUniqueName2 = CmOutReachPortal.Domain\\CmOutReachPortal.Domain.csproj
+		SccProjectTopLevelParentUniqueName2 = CmOutReachPortal.sln
+		SccProjectName2 = CmOutReachPortal.Domain
+		SccLocalPath2 = CmOutReachPortal.Domain
+		SccProjectUniqueName3 = CmOutReachPortal.Infra.Data\\CmOutReachPortal.Infra.Data.csproj
+		SccProjectTopLevelParentUniqueName3 = CmOutReachPortal.sln
+		SccProjectName3 = CmOutReachPortal.Infra.Data
+		SccLocalPath3 = CmOutReachPortal.Infra.Data
+		SccProjectUniqueName4 = CmOutReachPortal.Infra.IoC\\CmOutReachPortal.Infra.IoC.csproj
+		SccProjectTopLevelParentUniqueName4 = CmOutReachPortal.sln
+		SccProjectName4 = CmOutReachPortal.Infra.IoC
+		SccLocalPath4 = CmOutReachPortal.Infra.IoC
+		SccProjectUniqueName5 = CmOutReachPortal.LoggerService\\CmOutReachPortal.Infra.LoggerService.csproj
+		SccProjectTopLevelParentUniqueName5 = CmOutReachPortal.sln
+		SccProjectName5 = CmOutReachPortal.LoggerService
+		SccLocalPath5 = CmOutReachPortal.LoggerService
+		SccProjectUniqueName6 = CmOutReachPortal.MVC\\CmOutReachPortal.MVC.csproj
+		SccProjectTopLevelParentUniqueName6 = CmOutReachPortal.sln
+		SccProjectName6 = CmOutReachPortal.MVC
+		SccLocalPath6 = CmOutReachPortal.MVC
+	EndGlobalSection
+EndGlobal

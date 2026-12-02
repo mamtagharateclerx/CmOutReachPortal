@@ -1,0 +1,764 @@
+﻿@using CmOutReachPortal.Domain.Models
+@model CmOutReachPortal.Domain.Models.ShowPartyDetails
+@{
+    var masterValues = ViewData["MasterValues"] as List<MasterValues>;
+    
+}
+<style>
+
+    .disabled_CSS {
+        background: #CCC !important;
+        color: black !important;
+        border: 1px solid #666 !important;
+    }
+
+    .input-datepicker:disabled {
+        background-color: rgb(233, 236, 239) !important;
+        opacity: 1;
+    }
+</style>
+
+@if (Model.isViewOnly)
+{ 
+   
+            <div class="modal-header align-items-center">
+                <h5 class="modal-title text-generic text-uppercase" id="">
+                    <span class="font-14 Bold pl-2 d-flex line-height-normal">View Details</span>
+                    @if (Convert.ToInt32(ViewData["intCaseID"]) != Convert.ToInt32(@Model.objShowPartyDetails[0].PartyOwnerCaseID) && @Model.objShowPartyDetails[0].PartyOwnerCaseID != "0")
+                    {
+                        <span class="font-14 Bold pl-2 d-flex line-height-normal">This Party is Owned by <b id="spnGCIPartyOwner" style="color:#10B058;margin-left:5px;"> @Model.objShowPartyDetails[0].vcrPartyOwnerUniqueID </b></span>
+                    }
+                </h5>
+                <button type="button" id="btnCloseModal" data-dismiss="modal" class="close" aria-label="Close"> <span aria-hidden="true">&times;</span> </button>
+            </div>
+            <div class="modal-body p-0">
+                <div class="p-4 ">
+                    <div class="row">
+                        @for (int i = 0; i < Model.objShowPartyDetails.Count; i++)
+                        {
+                            var clsRow = "clsRow";
+                            if (Model.objShowPartyDetails[i].intControlId == 1)
+                            {
+
+                                <div class="col-sm-6 col-lg-4 col-xl-3 @clsRow">
+                                    <div class="form-group">
+                                        <label class="Regular font-12 mb-1">@Model.objShowPartyDetails[i].vcrFieldCaption</label>
+                                        <div class="view_mode">  @Model.objShowPartyDetails[i].vcrAnUpdatedValue </div>
+                                    </div>
+                                </div>
+
+                            }
+                            else if (Model.objShowPartyDetails[i].intControlId == 2)
+                            {
+
+                                <div class="col-sm-6 col-lg-4 col-xl-3 @clsRow">
+                                    <div class="form-group">
+                                        <label class="Regular font-12 mb-1">@Model.objShowPartyDetails[i].vcrFieldCaption</label>
+                                        <div class="view_mode">
+                                            @Model.objShowPartyDetails[i].vcrAnUpdatedValue
+                                        </div>
+                                    </div>
+                                </div>
+                                @*<div class="col-sm-6 col-md-4 col-lg-4 col-xl-3 @clsRow">
+                                        <div class="form-group">
+                                            <label class="Regular font-12 mb-1">@Model.objShowPartyDetails[i].vcrFieldCaption</label>
+
+                                            <div class="dateCss">
+                                                @Html.TextBoxFor(m => Model.objShowPartyDetails[i].vcrAnUpdatedValue, (object)new { id = "strUpdatedvalue-" + Model.objShowPartyDetails[i].intAttributeID, @data_Attr = Model.objShowPartyDetails[i].intAttributeID, @class = "form-control form-control-sm font-12 bg-white input-datepicker", Name = "strUpdatedvalue1", @placeholder = "Select Date", @readonly = "readonly", autocomplete = "off" })
+                                                <input type="hidden" value="@Model.objShowPartyDetails[i].intAttributeID" name="intAttributeID" />
+                                            </div>
+                                        </div>
+                                    </div>*@
+                            }
+                            else if (Model.objShowPartyDetails[i].intControlId == 3)
+                            {
+
+                                <div class="col-sm-6 col-lg-4 col-xl-3 @clsRow">
+                                    <div class="form-group">
+                                        <label class="Regular font-12 mb-1">@Model.objShowPartyDetails[i].vcrFieldCaption</label>
+                                        <div class="view_mode">
+                                            @Model.objShowPartyDetails[i].vcrAnUpdatedValue
+
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                            else if (Model.objShowPartyDetails[i].intControlId == 4)
+                            {
+
+                                <div class="col-sm-6 col-lg-4 col-xl-3 @clsRow">
+                                    <div class="form-group">
+                                        <label class="Regular font-12 mb-1">@Model.objShowPartyDetails[i].vcrFieldCaption</label>
+                                        <div class="view_mode">
+                                            @Model.objShowPartyDetails[i].vcrAnUpdatedValue
+                                        </div>
+                                    </div>
+                                </div>
+
+                            }
+                        }
+                    </div>
+                </div>
+
+                <div class="p-4" id="flUploadDocs">
+                    <div class="row">
+                        <table class="table table-bordered">
+                            <tr>
+                                <th>File Name</th>
+                                <th>Uploaded File</th>
+                            </tr>
+
+                            <tbody id="tblPartyFiles">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+       
+}
+
+
+
+@if (Model.objShowPartyDetails.Count > 0 && !Model.isViewOnly)
+{
+    var disabledInput = "";
+    var disabledInputbtn = "";
+
+   
+            <div class="modal-header align-items-center">
+                <h5 class="modal-title text-generic text-uppercase" id="">
+                    <span class="font-14 Bold pl-2 d-flex line-height-normal">View Details</span>
+                    @if (Convert.ToInt32(ViewData["intCaseID"]) != Convert.ToInt32(@Model.objShowPartyDetails[0].PartyOwnerCaseID) && @Model.objShowPartyDetails[0].PartyOwnerCaseID != "0" && @Model.objShowPartyDetails[0].PartyOwnerCaseID != null)
+                    {
+                        <span class="font-14 Bold pl-2 d-flex line-height-normal">This Party is Owned by <b id="spnGCIPartyOwner" style="color:#10B058;margin-left:5px;"> @Model.objShowPartyDetails[0].vcrPartyOwnerUniqueID </b></span>
+                    }
+                </h5>
+                <button type="button" id="btnCloseModal" class="close" aria-label="Close"> <span aria-hidden="true">&times;</span> </button>
+            </div>
+            <div class="modal-body p-0">
+                <div class="p-4 ">
+                    <div class="row">
+                        @for (int i = 0; i < Model.objShowPartyDetails.Count; i++)
+                        {
+                            var onBlur = Model.objShowPartyDetails[i].vcrControlJavascriptText;
+                            var onChange = Model.objShowPartyDetails[i].vcrControlJavascriptText;
+                            var clsRow = "clsRow";
+                            if (Model.objShowPartyDetails[i].intControlId == 1)
+                            {
+
+                                <div class="col-sm-6 col-lg-4 col-xl-3 @clsRow">
+                                    <div class="form-group">
+                                        <label class="Regular font-12 mb-1">@Model.objShowPartyDetails[i].vcrFieldCaption</label>
+                                        @{
+                                            string idname = "strUpdatedvalue-" + Model.objShowPartyDetails[i].intAttributeID;
+                                            if (onBlur != "")
+                                            {
+                                                //populating array for dropdown change
+                                                <script type="text/javascript">
+                                                    var obj = {};
+                                                    obj["key"] = "@idname";
+                                                    obj["value"] = "@onBlur".replaceAll("&#39;","'");
+                                                    fnblurChngList.push(obj);
+                                                </script>
+                                            }
+                                        }
+@*                                         @Html.TextBoxFor(m => Model.objShowPartyDetails[i].vcrAnUpdatedValue, new { id = idname, @class = "form-control form-control-sm font-12 cls_dynamic_blur " + disabledInput, Name = "strUpdatedvalue", autocomplete = "off", maxlength = 2000 }) *@
+                                        @Html.TextBox("strUpdatedvalue", Model.objShowPartyDetails[i].vcrAnUpdatedValue, new { id = idname, @class = "form-control form-control-sm font-12 cls_dynamic_blur " + disabledInput, Name = "strUpdatedvalue", autocomplete = "off", maxlength = 2000 })
+                                        <input type="hidden" value="@Model.objShowPartyDetails[i].intAttributeID" name="intAttributeID" />
+                                    </div>
+                                </div>
+
+                            }
+                            else if (Model.objShowPartyDetails[i].intControlId == 2)
+                            {
+                                <div class="col-sm-6 col-lg-4 col-xl-3 @clsRow">
+                                    <div class="form-group">
+                                        <label class="Regular font-12 mb-1">@Model.objShowPartyDetails[i].vcrFieldCaption</label>
+
+                                        <div class="dateCss">
+                                            @* @Html.TextBoxFor(m => Model.objShowPartyDetails[i].vcrAnUpdatedValue, (object)new { id = "strUpdatedvalue-" + Model.objShowPartyDetails[i].intAttributeID, @data_Attr = Model.objShowPartyDetails[i].intAttributeID, @class = "form-control form-control-sm font-12 bg-white input-datepicker " + disabledInput, Name = "strUpdatedvalue", @placeholder = "Select Date", @readonly = "readonly", autocomplete = "off" }) *@
+                                            @Html.TextBox("strUpdatedvalue", Model.objShowPartyDetails[i].vcrAnUpdatedValue, new { id = "strUpdatedvalue", @class = "form-control form-control-sm font-12 cls_dynamic_blur " + disabledInput, Name = "strUpdatedvalue", autocomplete = "off", maxlength = 2000, @data_Attr = Model.objShowPartyDetails[i].intAttributeID })
+                                            <input type="hidden" value="@Model.objShowPartyDetails[i].intAttributeID" name="intAttributeID" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <script>
+
+                                    $(document).ready(function () {
+                                        var ctrl = "#strUpdatedvalue-" + @Model.objShowPartyDetails[i].intAttributeID;
+                                        $(ctrl).datepicker({
+                                            format: "dd M yyyy",
+                                            todayHighlight: true,
+                                            autoclose: true,
+                                            endDate: '+0d',
+                                            clearBtn: true,
+                                        });
+                                    })
+                                </script>
+                            }
+                            else if (Model.objShowPartyDetails[i].intControlId == 3)
+                            {
+                                string idname = "strUpdatedvalue-" + Model.objShowPartyDetails[i].intAttributeID; ;
+                                if (onChange != "")
+                                {
+                                    //populating array for dropdown change
+                                    <script>
+
+                                        $(document).ready(function () {
+                                              var fnDropdownChngList = [];
+                                        })
+                                    </script>
+                                    <script type="text/javascript">
+                                        var obj = {};
+                                        obj["key"] = "@idname";
+                                        obj["value"] = "@onChange".replaceAll("&#39;","'");
+                                        fnDropdownChngList.push(obj);
+                                    </script>
+                                }
+                                <div class="col-sm-6 col-lg-4 col-xl-3 @clsRow">
+                                    <div class="form-group">
+                                        <label class="Regular font-12 mb-1">@Model.objShowPartyDetails[i].vcrFieldCaption</label>
+                                        <div class="selectDD">
+                                            @* @Html.DropDownListFor(m => Model.objShowPartyDetails[i].vcrAnUpdatedValue, ComplianceBL.CatcheMasterData.GetCachedMasterData(Model.objShowPartyDetails[i].intAttributeID).Select(x => new SelectListItem { Value = x.Value, Text = x.Text, Selected = x.Value.Equals(Model.objShowPartyDetails[i].vcrAnUpdatedValue) ? true : false }), "-Please select-", ((object)new { id = idname, Name = "strUpdatedvalue1", @data_Attr = Model.objShowPartyDetails[i].intAttributeID, @class = "form-control font-12 form-control-sm selectArrow pr-4 cls_dynamic_change " + disabledInput, autocomplete = "off", maxlength = 2000, @updatedValue = Model.objShowPartyDetails[i].vcrAnUpdatedValue })) *@
+
+                                            @{
+                                                var ddlItems = masterValues
+                                                .Where(mv => mv.ParentAttributeID == Model.objShowPartyDetails[i].intAttributeID)
+                                                .Select(mv => new SelectListItem
+                                                {
+                                                    Value = mv.ID.ToString(),
+                                                    Text = mv.Values,
+                                                    Selected = mv.ID.ToString() == Model.objShowPartyDetails[i].vcrAnUpdatedValue
+                                                })
+                                                .ToList();
+
+                                                @Html.DropDownList(
+                                                "strUpdatedvalue",
+                                                                ddlItems,
+                                                                "-Please select-",
+                                                                new
+                                                                {
+                                                                    id = idname,
+                                                                    Name = "strUpdatedvalue",
+                                                                    data_Attr = @Model.objShowPartyDetails[i].intAttributeID,
+                                                                    @class = "form-control font-12 form-control-sm selectArrow pr-4 cls_dynamic_change",
+                                                                    autocomplete = "off",
+                                                                    maxlength = 2000
+                                                                }
+                                                                )
+                                                                }
+
+
+                                <input type="hidden" value="@Model.objShowPartyDetails[i].intAttributeID" name="intAttributeID" />
+                                <script type="text/javascript">
+                                    $(document).ready(function () {
+                                      var a = '#' + 'strUpdatedvalue-' + '-' + '@Model.objShowPartyDetails[i].intAttributeID';
+                                      $(a).trigger("change", function () { });
+                                    });
+                                </script>
+
+                            </div>
+                        </div>
+                    </div>
+                                        }
+                                        else if (Model.objShowPartyDetails[i].intControlId == 4)
+                    {
+                        <div class="col-sm-6 col-lg-4 col-xl-3 @clsRow">
+                            <div class="form-group">
+                                <label class="Regular font-12 mb-1">@Model.objShowPartyDetails[i].vcrFieldCaption</label>
+                                @Html.TextAreaFor(m => Model.objShowPartyDetails[i].vcrAnUpdatedValue, new { id = "strUpdatedvalue-" + "-" + Model.objShowPartyDetails[i].intAttributeID, @class = "form-control form-control-sm font-12 textarea" + disabledInput, Name = "strUpdatedvalue", autocomplete = "off", maxlength = 2000 })
+                                <input type="hidden" value="@Model.objShowPartyDetails[i].intAttributeID" name="intAttributeID" />
+                                @*<input type="hidden" id="hdnRowID" name="RowID" value="@Model.objShowPartyDetails[i].intRowNo" />*@
+                            </div>
+                        </div>
+                    }
+                    else if (Model.objShowPartyDetails[i].intControlId == 5)
+                    {
+
+                        <div class="col-sm-6 col-lg-4 col-xl-3 @clsRow">
+                            <div class="form-group">
+                                <label class="Regular font-12 mb-1">@Model.objShowPartyDetails[i].vcrFieldCaption</label>
+                                <div class="ddr">
+                                    @* @Html.DropDownListFor(m => Model.objShowPartyDetails[i].vcrAnUpdatedValue, ComplianceBL.CatcheMasterData.GetCachedMasterData(Model.objShowPartyDetails[i].intAttributeID).Select(x => new SelectListItem { Value = x.Text, Text = x.Text, Selected = x.Text.Equals(Model.objShowPartyDetails[i].vcrAnUpdatedValue) ? true : false }), new { id = "strUpdatedvalue-" + Model.objShowPartyDetails[i].intAttributeID, Name = "strUpdatedvalue1", @data_Attr = Model.objShowPartyDetails[i].intAttributeID, @class = "form-control font-12 form-control-sm selectpicker " + disabledInput, @multiple = "multiple", @data_style = "bg-white Light form-control font-12 form-control-sm ", @data_live_search = "true", @data_selected_text_format = "count > 2" }) *@
+                                    @{
+                                        string idname = "strUpdatedvalue";
+                                        var ddlItems = masterValues
+                                        .Where(mv => mv.ParentAttributeID == Model.objShowPartyDetails[i].intAttributeID)
+                                        .Select(mv => new SelectListItem
+                                        {
+                                            Value = mv.ID.ToString(),
+                                            Text = mv.Values,
+                                            Selected = mv.ID.ToString() == Model.objShowPartyDetails[i].vcrAnUpdatedValue
+                                        })
+                                        .ToList();
+
+                                        @Html.DropDownList(
+                                        "strUpdatedvalue",
+                                                                ddlItems,
+                                                                "-Please select-",
+                                                                new
+                                                                {
+                                                                    id = idname,
+                                                                    Name = "strUpdatedvalue",
+                                                                    data_Attr = @Model.objShowPartyDetails[i].intAttributeID,
+                                                                    @class = "form-control font-12 form-control-sm selectArrow pr-4 cls_dynamic_change",
+                                                                    autocomplete = "off",
+                                                                    maxlength = 2000
+                                                                }
+                                                                )
+                                                                }
+                                    <input type="hidden" value="@Model.objShowPartyDetails[i].intAttributeID" name="intAttributeID" />
+                                    <input type="hidden" value="1" id="hdnmultiple_@Model.objShowPartyDetails[i].intAttributeID" />
+
+                                    <script type="text/javascript">
+                                                                $(document).ready(function () {
+
+                                                                    $('.selectpicker').selectpicker();
+                                                                    $("#strUpdatedvalue-" + @Model.objShowPartyDetails[i].intAttributeID).prop("disabled", false);
+                                                                    $("#strUpdatedvalue-" + @Model.objShowPartyDetails[i].intAttributeID).selectpicker('val', '@Model.objShowPartyDetails[i].vcrAnUpdatedValue'.split(','));
+
+                                        });
+                                    </script>
+
+                                </div>
+                            </div>
+                        </div>
+                    }
+                                        }
+                </div>
+            </div>
+            @if (!string.IsNullOrEmpty(Convert.ToString(ViewData["UniqueID"])))
+            {
+                <input type="hidden" value="@Convert.ToString(ViewData["UniqueID"])" name="hdnUniqueID" id="hdnUniqueID" />
+                <div class="p-4" id="flUploadDocs">
+                    <div class="row">
+                        <div class="col-sm-6 col-lg-4 col-xl-3">
+                            <div class="form-group">
+                                <label class="Regular font-12 mb-1">File Name</label>
+                                <select id="ddlPartyFileName" class="form-control font-12 form-control-sm selectArrow pr-4">
+                                   @*  <option value="1">Pan Card</option> *@
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-6 col-lg-4 col-xl-3">
+                            <div class="form-group">
+                                <label class="Regular font-12 mb-1">Attach Document</label>
+                                <div class="fileUploadWrapper" @disabledInput>
+                                    <p id="files-area" class="filesarea" style="display: none"> <span id="filesList" class="fileslist"> <span id="files-names"></span> </span> </p>
+                                    <label for="attachment" class="fileUploadBtnWrap"> <a class="fileUploadBtn" role="button" aria-disabled="false">Add Document </a> </label>
+                                    <input type="file" name="file[]" id="attachment" class="attachmentQuery" style="visibility: hidden; position: absolute;" />
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                    <div class="row">
+                        <table class="table table-bordered">
+                            <tr>
+                                <th style="display:none;">DocumentID</th>
+                                <th>File Name</th>
+                                <th>Uploaded File</th>
+                                <th>Action</th>
+                            </tr>
+
+                            <tbody id="tblPartyFiles">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            }
+
+
+        </div>
+        <div class="modal-footer justify-content-start">
+            <button type="button" id="btnSaveDetails" class="btn btn-success px-4 py-2 text-uppercase font-12 Regular mr-3 @disabledInputbtn" data-AutomationRowNumer="@Model.intAutomationRowNumer">Save</button>
+            <button type="button" id="btnCancelDetails" class="btn btn-outline-gray px-3 py-2 text-uppercase font-12 Regular mx-0">Cancel</button>
+        </div>
+    
+
+}
+
+<script type="text/javascript">
+        @{
+                                bool canDeletePartyFile = false;
+                                                if (Model.objShowPartyDetails.Count > 0 && !string.IsNullOrEmpty(ViewData["intCaseID"].ToString()))
+                                {
+                                                        canDeletePartyFile =
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        Convert.ToInt32(ViewData["intCaseID"]) != Convert.ToInt32(Model.objShowPartyDetails[0].PartyUniqueID)
+                                                                                                                                                                                        && Model.objShowPartyDetails[0].PartyUniqueID != "0";
+                                }
+           }
+        $(document).ready(function () {
+            $('#hdnSectionNo').val(@Model.objShowPartyDetails[0].intSectionId);
+            function initDatePicker() {
+                $('.input-datepicker').datepicker({
+                    clearBtn: true,
+                    format: "dd-M-yyyy",
+                    todayHighlight: true,
+                    endDate: '+0d'
+
+                }).datepicker("setDate1", "0").on('changeDate', function () {
+                    $(this).datepicker('hide');
+                    $("body").removeClass('openDatepicker');
+                });
+                $(".dateCss input").click(function (e) {
+                    $("body").addClass('openDatepicker');
+                    e.stopPropagation();
+                });
+                $('#strUpdatedvalue-142').datepicker('destroy');
+                $('#strUpdatedvalue-142').datepicker({
+                    clearBtn: true,
+                    format: "dd-M-yyyy",
+                    todayHighlight: false,
+                });
+
+                $('#strUpdatedvalue-386').datepicker('destroy');
+                $('#strUpdatedvalue-386').datepicker({
+                    clearBtn: true,
+                    format: "dd-M-yyyy",
+                    todayHighlight: false,
+                });
+                $('#strUpdatedvalue-390').datepicker('destroy');
+                $('#strUpdatedvalue-390').datepicker({
+                    clearBtn: true,
+                    format: "dd-M-yyyy",
+                    todayHighlight: false,
+                });
+                // Hide dropdown menu on click outside
+                $(document).on("click", function (event) {
+                    if (!$(event.target).closest(".dateCss input").length) {
+                        $("body").removeClass('openDatepicker');
+
+                    }
+                });
+            }
+            initDatePicker();
+            $(".attachmentQuery").on('change', function (e) {
+                //debugger;
+                UploadFile(this);
+                $('#attachment').val('');
+            });
+            if ($('#spnGCIPartyOwner').text() != '') {
+                $('select[name=strUpdatedvalue1]').attr("disabled", true);
+                $('input[name=strUpdatedvalue1]').attr("disabled", true);
+                $('textarea[name=strUpdatedvalue1]').attr("disabled", true);
+            }
+            bindPartyFileName();  //this is to bind list of document type to the dropdown on add popup scrren
+            bindPartyFileUploaded(); //this is to bind list of documents to the grid on popup
+        });
+
+        document.getElementById("btnSaveDetails").addEventListener("click", function () {
+            var AutomationRowNumer = $(this).attr("data-AutomationRowNumer");
+            SavePartyDetailsPopupData(AutomationRowNumer);
+        });
+
+        $("#btnCloseModal").on('click', function (e) {
+            // closeDeleteRow(); // CommmentedcloseDeleteRow calls as removed add new blank row logic from UI
+            $('#detailsModal').modal('hide');
+                $('.modal-backdrop.fade.show').remove();
+            stopLoader();
+        });
+        document.getElementById("btnCancelDetails").addEventListener("click", function () {
+            // closeDeleteRow();
+            $('#detailsModal').modal('hide');
+            $('.modal-backdrop.fade.show').remove();
+                stopLoader();
+        });
+
+ 
+
+        var Uploadedfiles = [];
+
+        function UploadFile(ctrl) {
+            UploadFileData(ctrl, ".docx,.doc,.xlsx,.pdf,.zip");
+            var id1 = '';
+            id1 = $(ctrl)[0].id;
+            var id = '';
+            id = id1.replace("attachment_", '');
+            if ($("#files-names-" + id).find("span:first-child").length > 0) {
+                callErrorMSG('Kindly delete the existing document before uploading!!');
+            }
+            else {
+                var fileblockid = '';
+                var ik = 0;
+                for (var i = 0; i < ctrl.files.length; i++) {
+
+                    var filename = ctrl.files.item(i).name;
+                    for (var j = 0; j < ctrl.files.length; j++) {
+                        while (ik != -1) {
+                            if ($("#fileblock_" + id + "_" + ik).length == 0) {
+                                fileblockid = "fileblock_" + id + "_" + ik;
+                                break;
+                            }
+                            ik++;
+                        }
+                    }
+                    var fname = filename;
+                    var uploadFileDetails = {
+                        fileName: $('#ddlPartyFileName').val(),
+                        uploadFile: $('#' + id1)[0].files[i],
+                    }
+
+                     var intCaseID = $("#SpintCaseID").text();
+                     var UniqueID = $("#hdnUniqueID").val();
+                     var EntityID = localStorage.getItem('entityId');
+
+                     var rowID= sessionStorage.getItem("PartyOpenRow");
+            var requirementTransID =parseInt(sessionStorage.getItem("RequirementTransID"))
+            var sectionid=parseInt($('#hdnSectionNo').val())
+
+                    Uploadedfiles.push(uploadFileDetails);
+                    var formData1 = new FormData();
+                    formData1.append("Uploadedfiles", $('#' + id1)[0].files[i]);
+                    formData1.append("Filename", $('#ddlPartyFileName').val());
+
+                    formData1.append("intCaseID", intCaseID);
+                    formData1.append("EntityID", EntityID);
+                    formData1.append("UniqueID", UniqueID);
+                    formData1.append("rowID", rowID);
+                    formData1.append("requirementTransID", requirementTransID);
+                    formData1.append("sectionid", sectionid);
+
+                /*    formData1.append("isScreening", false);*/
+                    savePartyFiles(formData1);
+
+                };
+            }
+        }
+
+        function UploadFileData(inputFile, validExts) {
+
+            var fileNameUpload = $(inputFile).val().toLowerCase();
+            if ($(inputFile).get(0).files.length === 0) {
+                callErrorMSG('Please select file to upload');
+                $(inputFile).val("");
+                return false;
+            }
+            else if ($(inputFile).val().lastIndexOf("exe") === fileNameUpload.length - 3) {
+                callErrorMSG('Executable file is not allowed');
+                $(inputFile).val("");
+                return false;
+            }
+            else {
+
+                var fileSize = 73575;
+                fileSize = fileSize / (1024 * 1024);
+                var sizeMB = (inputFile.files[0].size / (1024 * 1024)).toPrecision(3);
+                if (sizeMB > fileSize) {
+                    callErrorMSG("File size can not be greater than " + fileSize + " MB.");
+                    $(inputFile).val("");
+                    return false;
+                }
+            }
+        }
+
+        function savePartyFiles(Uploadedfiles) {
+
+            if ($('#ddlPartyFileName').val() == '0') {
+                callErrorMSG('Select filename to upload.');
+                return false;
+            }
+            @*if (@Session["CaseID"] != @Model.objShowPartyDetails[0].PartyOwnerCaseID && @Model.objShowPartyDetails[0].PartyOwnerCaseID != 0  && @Model.objShowPartyDetails[0].PartyOwnerCaseID != null) {
+            callErrorMSG('Can not add document due to this Party ID is owned by ' + '@Model.objShowPartyDetails[0].vcrPartyOwnerUniqueID.ToString()');
+            return false;
+            }*@
+
+              $.ajax({
+                 type: "POST",
+                 url: '@Url.Action("UploadPartyMasterFiles", "PendingRequirements")',
+                 headers: { "RequestVerificationToken": $('input[name="__RequestVerificationToken"]').val() },
+                 data: Uploadedfiles,
+                 processData: false,
+                 contentType: false,
+                 success: function (data) {
+                     if (data.result == "Success" ) {
+                         // debugger;
+                         bindPartyFileUploaded();
+                         $("#ddlPartyFileName").val(0);
+
+                         }
+                     else {
+                         //File format not supported!
+                         $('#alertpopuperror').modal('show');
+                         $('#alertpopupbodyerror').empty();
+                         $('#alertpopupbodyerror').append(data);
+
+                         setTimeout(function () {
+                             // call Errorok
+                             $('#Errorok').click();
+                         }, 3000);
+                     }
+
+                     formData1.delete('filenottobeinserted');
+                     formData1.delete('filetobedeleteddb');
+                     formData1.delete('intCaseID');
+                     formData1.delete('RequirementID');
+                     formData1.delete('EntityID');
+                     var entries = formData1.entries();
+                     for (var pair of entries) {
+                         for (var i = 0; i < pair.length; i++) {
+                             formData1.delete(pair[i]);
+                         }
+                     }
+                 },
+                 error: function () {
+                     var entries = formData1.entries();
+                     for (var pair of entries) {
+                         formData1.delete(pair[0]);
+                     }
+                 },
+                 async: false
+             });
+
+        }
+
+        function bindPartyFileName() {
+            // debugger;
+             $.ajax({
+                 type: "POST",
+                 url: '@Url.Action("bindPartyFileName", "PendingRequirements")',
+                 headers: { "RequestVerificationToken": $('input[name="__RequestVerificationToken"]').val() },
+                 // data: Uploadedfiles,
+                 processData: false,
+                 contentType: false,
+                 success: function (data) {
+                     // debugger;
+                      var MasterValues = JSON.parse(data);
+                    var ddl = $('#ddlPartyFileName');
+                    ddl.empty();
+                    ddl.append($('<option/>').val(0).html('--Select--'));
+                    for (var j = 0; j < MasterValues.length; j++) {
+                        ddl.append(
+                            $('<option/>')
+                                .val(MasterValues[j].Name)
+                                .html(MasterValues[j].Name)
+                        );
+                    }
+                 },
+                 error: function () {
+                     var entries = formData1.entries();
+                     for (var pair of entries) {
+                         formData1.delete(pair[0]);
+                     }
+                 },
+                 async: false
+                 });
+
+
+        }
+
+        function bindPartyFileUploaded() {
+            // debugger;
+            var intCaseID = $("#SpintCaseID").text();
+            var UniqueID = $("#hdnUniqueID").val();
+            var EntityID = 0;
+            var rowID= sessionStorage.getItem("PartyOpenRow");
+            var requirementTransID =parseInt(sessionStorage.getItem("RequirementTransID"))
+            var sectionid=parseInt($('#hdnSectionNo').val())
+           
+            $.ajax({
+                 type: "POST",
+                 url: '@Url.Action("bindPartyFileUploaded", "PendingRequirements")',
+                 headers: { "RequestVerificationToken": $('input[name="__RequestVerificationToken"]').val() },
+                 data: { "intCaseID": parseInt(intCaseID),"intEntityID": parseInt(EntityID) ,"rowID": rowID,"requirementTransID":requirementTransID,"sectionid":sectionid, "uniqueID": UniqueID},
+                
+             success: function (data) {
+                     // debugger;
+
+                      // var data = JSON.parse(response);
+                        var appendHTML = "";
+                        $("#tblPartyFiles").empty();
+                        for (i = 0; i < data.length; i++) {
+                            appendHTML = appendHTML + "<tr> <td style='display:none;'> <span>" + data[i].documentID + "</span> </td>";
+                            appendHTML = appendHTML + "<td> <span>" + data[i].vcrFileName + "</span> </td>";
+                            appendHTML = appendHTML + "<td> <a href='javascript:void(0)' class='cls_DownloadEvidence' evidence='" + data[i].vcrUploadedFileName+"' data_intcaseid='"+$.trim($("#SpintCaseID").text())+"'>" + data[i].vcrUploadedFileName + " </a> </td>";
+                           
+                                appendHTML = appendHTML + "<td> <a href='javascript:void(0);' class='removeRow mr-2 cls_DeletePartyFile' data-toggle='popover' data-content='Remove' data-placement='top' data-partyfileId=" + data[i].documentID +"><img src='../Images/deleteIcon.svg'></a> </td>";
+                        
+                            appendHTML = appendHTML + "</tr>";
+                        }
+
+                            $("#tblPartyFiles").append(appendHTML);
+                            $("#files-area").show();
+                 },
+                 error: function () {
+                     var entries = formData1.entries();
+                     for (var pair of entries) {
+                         formData1.delete(pair[0]);
+                     }
+                 },
+                 async: false
+        })
+        };
+
+        function DeletePartyFile(val) {
+
+            var intCaseID = $("#SpintCaseID").text();
+            var UniqueID = $("#hdnUniqueID").val();
+            var EntityID = 0;
+            
+            $.ajax({
+                 type: "POST",
+                 url: '@Url.Action("DeletePartyFileName", "PendingRequirements")',
+                 headers: { "RequestVerificationToken": $('input[name="__RequestVerificationToken"]').val() },
+                 data: { "intCaseID": parseInt(intCaseID),"intID": parseInt(val) , "uniqueID": UniqueID},
+                
+             success: function (response) {
+                     // debugger;
+                      if (response[0].intAlertType == 1) {
+                          $('#alertpopupsuccess').modal('show');
+                                $("#alertpopupbodysuccess").empty();
+                                $("#alertpopupbodysuccess").append(response[0].vcrAlertMessage);
+                        
+                        bindPartyFileUploaded();
+                        }
+                        else {
+                            callErrorMSG(response[0].vcrAlertMessage);
+                        }
+                      },
+                 error: function () {
+                     var entries = formData1.entries();
+                     for (var pair of entries) {
+                         formData1.delete(pair[0]);
+                     }
+                 },
+                 async: false
+
+        })};
+        $(document).on('click', ".cls_DeletePartyFile", function (e) {
+            var party = $(this).attr("data-partyfileId");
+            DeletePartyFile(party);
+        });
+        $(document).on('click', ".cls_DownloadEvidence", function (e) {
+            DownloadEvidence(this);
+        });
+        function DownloadEvidence(obj) {
+            
+            var FileName = $(obj).attr('evidence');
+            var intCaseID = $(obj).attr('data_intcaseid');
+            ViewFiles(intCaseID, FileName, FileName);
+        }
+
+        function ViewFiles(intCaseID,filename, filename2) {
+            // debugger;
+            
+            var innHtml = ""; var path = "";
+
+            filename = $(filename).attr('data-content');
+            if (filename == '.' || filename == '') {
+                return false;
+            }
+            if (filename != "" && filename != undefined) {
+                path = '@Url.Action("ViewFile", "PendingRequirements")' + "?intCaseID=" + intCaseID + "&strPath=" + encodeURIComponent(filename);
+                window.open(path, '_blank');
+            }
+            else {
+                path = '@Url.Action("ViewFile", "PendingRequirements")' + "?intCaseID=" + intCaseID + "&strPath=" + encodeURIComponent(filename2);
+                window.open(path, '_blank');
+            }
+
+        }
+
+</script>
+

@@ -1,0 +1,428 @@
+﻿@{
+    ViewData["Title"] = "Introduction";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="body_bg" style="top:50px;"></div>
+
+<section class="fullWrapper mainBody px-4 py-3">
+    <div class="headerWrapper py-0 row align-items-center">
+        <div class="col-auto mr-auto">
+            <div class="d-flex align-items-center text-white">
+                <img src="images/checklistIcon.svg" alt="">
+                <div class="pl-3">
+                    <span class="d-block Bold font-16 ">Pending Requirement</span>
+                    <span class="Light d-block font-14">Information</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-auto ml-auto">
+            <div id="conditionalViewClickBlock" class="conditionalViewClick">
+                <a href="javascript:void(0);" class="text-white boxViewClick active"><i class="fa fa-th-large font-18"></i></a>
+                <a href="javascript:void(0);" class="text-white ml-3 tabularViewClick"><i class="fa fa-th-list font-18"></i></a>
+            </div>
+        </div>
+    </div>
+
+    <div class="customPage">
+
+        <!-- Tab panes --> 
+    
+            <div class="position-relative newCustomeD">
+                <div class=" boxView" id="conditionalView">
+                    <table class="table table-fixed custom_table m-0" id="tableData">
+                    </table>
+                </div>
+                <div id="NoDataDiv" class="bg-white shadow-sm p-5 mt-3 rounded text-center noRecordDiv">
+                    <div class="noResult"></div>
+                    <h3 class="p-3 BlackFamily text-uppercase text-center"> No data found </h3>
+                </div>
+            </div>
+     
+    </div>
+</section>
+
+
+<footer id="footerBtm" class="bg-white px-5 py-3 footer_purpose position-relative">
+    <div class="row align-items-center">
+        @*<div class="col-auto">
+            <div class="d-flex align-items-center">
+                <h3 class="mb-0 text-uppercase"> <span class="font-16 Regular">Purpose of</span> <span class="text-uppercase Bold mt-n1 font-28 d-block ">Outreach</span></h3>
+            </div>
+        </div>*@
+        <div class="col ">
+            <p class="m-0 pl-4" id="footerText"></p>
+        </div>
+    </div>
+    @*<span class="copyRights text-black-50 font-12">&copy; Compliance Manager <span id="CurrentYear"></span> version V 1.7 </span>*@
+    <span class="copyRights text-black-50 font-12">Powered by &copy; eClerx </span>
+</footer>
+
+<!--	Reminder Info Modal Start here-->
+
+<div class="modal fade" id="reminderInfoModal" tabindex="-1" role="dialog" aria-labelledby="" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header align-items-center border-0">
+                <h5 class="modal-title Bold text-dark" id="">
+                    <i class="fa fa-bell-o font-20 text-generic"></i>
+                    <span class="font-14  text-uppercase">Reminder Details for - </span><span class="font-15 text-generic" id="popUniqueID"></span>
+                </h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"> <span aria-hidden="true" class="font-28">&times;</span> </button>
+            </div>
+            <div class="modal-body pt-0">
+                <div class="tabularView shadow-none mt-0">
+                    <table class="table " id="popupTable">
+                    </table>
+                </div>
+            </div>
+            <!--
+                  <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-primary">Save changes</button>
+                  </div>
+            -->
+        </div>
+    </div>
+</div>
+
+<script nonce="@Html.ScriptWithNonce()">
+         $(document).on('click', '.conditionalViewClick a', function () {
+        $('#pageLoad').fadeIn(200);
+        $("body").addClass("overflow-hidden");
+                setTimeout(function () {
+            $('#pageLoad').fadeOut(300);
+                    $("body").removeClass("overflow-hidden");
+        }, 500);
+    });
+
+ 
+    $(document).ready(function () {
+
+
+
+     $(window).on('scroll', function () { 
+        if ($(this).scrollTop() > 100) {
+            $('.headerWrapper').addClass('scrolled shadow');
+            $('body').addClass('topAdded');
+        } else {
+            $('.headerWrapper').removeClass('scrolled shadow');
+            $('body').removeClass('topAdded');
+        } 
+    });
+
+
+
+
+        $("[data-toggle=tooltip").tooltip();
+
+        $('#pageLoad').fadeOut();
+        $("body").removeClass("overflow-hidden");
+
+        var cYear = new Date().getFullYear();
+        $('#CurrentYear').text(cYear);
+
+
+        $('#NoDataDiv').hide();
+        $('#conditionalViewClickBlock').show();
+        $(window).on("load resize", function (e) {
+            if ($(window).width() <= 767) {
+                $(".conditionalViewClick a").removeClass("active");
+                $(".Action_text .viewMore").addClass("d-block").removeClass("d-none");
+                $(".boxViewClick").addClass("active");
+                $("#conditionalView").addClass("boxView").removeClass("tabularView");
+                $(".tabularViewClick").hide();
+            }
+            else {
+                $(".tabularViewClick").show();
+            }
+
+        });
+
+        $(".boxViewClick").click(function () {
+            var rowctr = $('#tableData').rowCount();
+            if (rowctr > 3) {
+                $('#footerBtm').addClass('position-relative');
+            }
+
+            $(".conditionalViewClick a").removeClass("active");
+            $(".Action_text .viewMore").addClass("d-block").removeClass("d-none");
+            $(this).addClass("active");
+            $("#conditionalView").addClass("boxView").removeClass("tabularView");
+        });
+        $(".tabularViewClick").click(function () {
+            var rowctr = $('#tableData').rowCount();
+            if ( rowctr <= 4) {
+                $('#footerBtm').removeClass('position-relative');
+            }
+
+            $(".conditionalViewClick a").removeClass("active");
+            $(".Action_text .viewMore").removeClass("d-block").addClass("d-none");
+            $(this).addClass("active");
+            $("#conditionalView").removeClass("boxView").addClass("tabularView");
+        });
+
+        LoadData();
+
+    });
+
+    function LoadData() {
+        $('#NoDataDiv').hide();
+        $('#conditionalViewClickBlock').show();
+
+        $.ajax({
+                type: "GET",
+                contentType: "application/json; charset=utf-8",
+                url: "@Url.Action("GetPendingRequirementData", "Introduction")",
+                async: false,
+                dataType: 'html',
+                data:  null ,
+                beforeSend: function () {
+                    $("#pageLoad").show();
+                },
+                success: function (response) {
+
+                    if (response != "" && response != null && response != undefined) {
+                        var jsonp = jQuery.parseJSON(response);
+                    var data = jsonp.pendingRequirementLists;
+                        var outReachPurpose = jsonp.outReachPurpose;
+                        $('#footerText').text(outReachPurpose);
+                        //console.log(data);
+
+                        if (data != '' && data != null && data != undefined) {
+                            $("#tableData").empty();
+
+                            var tr;
+                            var headerRow = '<thead><tr>' +
+
+                                /*'<th width="" scope="col" class="">NOMURA Reference</th>' +*/
+                                '<th width="" scope="col" class="">@ViewData["OurReference"]</th>' +
+                                '<th width="" scope="col" class="">Name</th>' +
+                                '<th width="" scope="col" class="">Country</th>' +
+                                '<th width="" scope="col" class="" style="display:none;">Jurisdiction</th>' +
+                                '<th width="" scope="col" class="" style="display:none;">Entity Type</th>' +
+                                '<th width="" scope="col" class="" style="display:none;">Outreach Due Date</th>' +
+                                '<th width="" scope="col" class="">Status</th>' +
+                                //'<th width="" scope="col" class="">Reminder Info</th>' +
+                                '<th width="" scope="col" class=""></th>' +
+
+                                '</tr ></thead><tbody class="">';
+
+                            $("#tableData").append(headerRow);
+
+                            if (data.length > 0) {
+                                for (var i = 0; i < data.length; i++) {
+                                    var statusClass = '';
+                                    if (data[i].statusID == '2') {
+                                        statusClass = 'bg-success';
+                                    }
+                                    else if (data[i].statusID == '1') {
+                                        statusClass = 'bg-warning';
+                                    }
+
+                                    var cls = '';
+                                    //if (data[i].count != "0") {
+                                    //    cls = "reminderInfoModal";
+                                    //}
+
+                                    var dueClass = '';
+                                    if (data[i].dueDateStatus == 'Overdue') {
+                                        dueClass = 'text-danger';
+                                    }
+
+                                    var vcrUniqueID = ''
+                                    var tooltip = ''
+
+                                if (data[i].vcrUniqueID.length > 25) {
+                                    vcrUniqueID = data[i].vcrUniqueID.substring(0, 25) + '...';
+                                    tooltip = 'data-placement="bottom" data-toggle="tooltip" title="' + data[i].vcrUniqueID + '"';
+                                    }
+                                    else
+                                    {
+                                    vcrUniqueID = data[i].vcrUniqueID;
+                                    }
+
+
+                                    tr = $('<tr class="" />');
+                                    /*tr.append('<td class="Regular tdLabel GCIName_text "  data-label="NOMURA Reference"   >'*/
+                                    tr.append('<td class="Regular tdLabel GCIName_text "  data-label="@ViewData["OurReference"]"   >'
+                                        + '<span ' + tooltip+ ' ><a'
+                                        + ' class="entityId"  data-id="' + data[i].intCaseID
+                                    + '" data-entityid ="' + data[i].entityId + '" data-displayid="' + data[i].vcrUniqueID + '">'
+                                    + vcrUniqueID + ' </a></span></td>');
+                                    tr.append('<td class="tdLabel LegalName_text Regular" data-label="Name">' + data[i].legalName + '</td>');
+                                    tr.append('<td class=" tdLabel CountryName_text" data-label="Country">' + data[i].country + '</td>');
+                                    tr.append('<td class=" tdLabel Jurisdiction_text" data-label="Jurisdiction" style="display:none;">' + data[i].jurisdiction + '</td>');
+                                    tr.append('<td class="tdLabel RT_text" data-label="Entity Type" style="display:none;">' + data[i].registrationType + '</td>');
+                                    tr.append('<td class="tdLabel RD_text Regular ' + dueClass +'" data-label="Outreach Due Date" style="display:none;">' + data[i].requirementDueDate + '</td>');
+                                    tr.append('<td class="tdLabel Status_text hideBell" data-label="">'+ '<span class="Bold ' + statusClass + ' rounded px-2 py-1 statusBg">' + data[i].status + '</span></td>') +
+                                    tr.append('<td class="tdLabel Action_text" data-label="">' +
+                                              /*'<button class="viewMore btn btn-outline-generic Light w-100 mb-2 downloadPdfBtn" data-caseid="' + data[i].intCaseID + '">Download PDF</button>' +*/
+                                              '<a href="#" class="viewMore btn btn-outline-generic Light entityId w-100" data-id="' + data[i].intCaseID + '" data-entityid="' + data[i].entityId + '">View</a>' + '</td>');
+
+                                    $("#tableData").append(tr);
+                                }
+                            }
+
+                            $("#tableData").append('</tbody>');
+
+                            $("[data-toggle=tooltip").tooltip();
+
+                            var rowctr = $('#tableData').rowCount();
+                            var tableParentClass = $('#conditionalView').hasClass('boxView');
+                            if (tableParentClass == true && rowctr > 3) {
+                                $('#footerBtm').addClass('position-relative');
+                            }
+                            else {
+                                $('#footerBtm').removeClass('position-relative');
+                            }
+
+                        }
+
+                        else {
+                            $('#NoDataDiv').show();
+                            $('#conditionalViewClickBlock').hide();
+                            $('#footerBtm').removeClass('position-relative');
+                        }
+
+
+
+                    }
+                    else {
+                        // Show 'No dara found image'
+                        $('#NoDataDiv').show();
+                        $('#conditionalViewClickBlock').hide();
+                        $('#footerBtm').removeClass('position-relative');
+                    }
+                },
+
+                error: function (xhr, ajaxOptions, thrownError) {
+                    if (xhr.status != 408) {
+
+                    }
+                    //alert('Could not load data.');
+            }
+              });
+        $("#pageLoad").fadeOut();
+
+
+    }
+
+    function LoadProcessHistoryData(vcrUniqueID) {
+
+        //alert(displaycsid);
+        if (vcrUniqueID != null && vcrUniqueID != undefined && vcrUniqueID != '') {
+        $.ajax({
+                type: "GET",
+                contentType: "application/json; charset=utf-8",
+                url: "@Url.Action("LoadEntityProcessHistoryData", "Introduction")",
+                async: false,
+                dataType: 'html',
+                data: { "vcrUniqueID": vcrUniqueID },
+                beforeSend: function () {
+                    $("#pageLoad").show();
+                },
+                success: function (response) {
+
+                    //console.log(response);
+                    if (response != "") {
+                        var jsonp = jQuery.parseJSON(response);
+                        var data = jsonp.entityProcessHistory;
+                        //console.log(data);
+
+                        if (data != '' && data != null && data != undefined) {
+                            $('#popUniqueID').text(vcrUniqueID);
+                            $("#popupTable").empty();
+                            var tr;
+                            var headerRow = '<thead><tr>' +
+
+                                '<th>Sr. No</th>' +
+                                '<th>Sent to</th>' +
+                                '<th>Mail ID</th>' +
+                                '<th>Sent On</th>' +
+                                '</tr ></thead><tbody class="">';
+
+                            $("#popupTable").append(headerRow);
+
+                            if (data.length > 0) {
+                                for (var i = 0; i < data.length; i++) {
+                                    tr = $('<tr class="" />');
+                                    tr.append('<td>' + (i+1) + '</td>');
+                                    tr.append('<td>' + data[i].sentTo + '</td>');
+                                    tr.append('<td>' + data[i].mailID + '</td>');
+                                    tr.append('<td>' + data[i].sentOn + '</td>');
+
+                                    $("#popupTable").append(tr);
+                                }
+                            }
+
+                            $("#popupTable").append('</tbody>');
+                        }
+                    }
+                },
+
+                error: function (xhr, ajaxOptions, thrownError) {
+                    if (xhr.status != 408) {
+
+                    }
+                    //alert('Could not load data.');
+                }
+            });
+
+            $("#pageLoad").fadeOut();
+        }
+    }
+
+    $('body').on('click', '.reminderCount', function () {
+        var intCaseID = $(this).attr('data-csid');
+        var vcrUniqueID = $(this).attr('data-displaycsid');
+
+        LoadProcessHistoryData(vcrUniqueID);
+    });
+
+    $('body').on('click', '.entityId', function () {
+
+        var intCaseID = $(this).attr('data-id');
+        var vcrUniqueID = $(this).attr('data-displayid');
+        var entityid = $(this).attr('data-entityid');
+
+        var url = '@Url.Action("Index", "PendingRequirements")'; //Product
+     
+       // var url = '@Url.Action("Index", "ClientOnboarding")' + '?intCaseID=' + intCaseID; //Baired
+   
+
+        localStorage.setItem('UniqueID', vcrUniqueID);
+        localStorage.setItem('intCaseID', intCaseID);
+        localStorage.setItem('entityId', entityid);
+        localStorage.setItem('currentOpenRow', '');
+        window.location.href = url;
+    });
+
+    $.fn.rowCount = function () {
+        return $('tr', $(this).find('tbody')).length;
+    };
+
+       $('body').on('click', '.downloadPdfBtn', function () {
+
+        var caseId = $(this).attr('data-caseid');
+        var url = '@Url.Action("DownloadLatestPdf", "ClientOnboarding")' + '?caseId=' + caseId;
+        fetch(url)
+            .then(response => {
+                if (response.headers.get("content-type").includes("application/pdf")) {
+                    return response.blob();
+                } else {
+                    return response.text().then(msg => { throw msg; });
+                }
+            })
+            .then(blob => {
+                const link = document.createElement('a');
+                link.href = window.URL.createObjectURL(blob);
+                link.download = "ClientOnboarding.pdf";
+                link.click();
+            })
+            .catch(err => {
+                alert(err); //no blank tab
+            });
+    });
+
+</script>

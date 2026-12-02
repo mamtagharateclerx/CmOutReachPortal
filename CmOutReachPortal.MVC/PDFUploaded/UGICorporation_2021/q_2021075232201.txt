@@ -1,0 +1,41 @@
+File format not supported!!
+====================================
+
+select intEntitiesStatusID,* from Entities where intEntitiesId in (2,10,13,15)
+select intRequirementStatus,* from PendingRequirements where intEntitiesId in (2,10,13,15)
+
+EXEC [dbo].[usp_GetExeDocuments] 
+Select * from [dbo].[DocumentsExeErrorLog]
+select * from UserMaster
+========
+
+select * from Entities where vcrCSID='ahm_003'
+select * from PendingRequirements where intEntitiesId in (13)
+select * from PendingRequirementsDocuments where intPendingRequiremnetsID in (13,14)
+
+--update Entities set vcrJurisdiction='France' where intEntitiesId=13
+====================================
+
+select * from UserMaster
+
+-- update UserMaster set vcrPassword='RWNsZXJ4IzEyMw==', intUnsuccessfulAttempts=0 where intuserid=1
+-- update UserMaster set  intUnsuccessfulAttempts=0 where intuserid=1
+
+--insert into UserMaster(vcrFirstName,vcrLastName,vcrLoginName,vcrPassword,vcrStatus,vcrEmail,dtmCreatedOn,dtmUpdatedOn,intUnsuccessfulAttempts
+--,bitMultipleLoginsAllowed,DefaultPassword) VALUES ('','','','RWNsZXJ4IzEyMw==','A','',GETDATE(),GETDATE(),0,1,1)
+
+--DECLARE @vcrReturnValue   VARCHAR(200) , @vcrErrorMessage  VARCHAR(200),@LastLoginTime VARCHAR(200) , @intunsuccessfulattempts int              
+      
+--Exec  [dbo].[USP_Login_GeneralClient] 'shruti.deshmukh' ,'XTV1XUAqTCk/dw==', '::.1','5b697f72-c3b6-882b-7057-9f5bd710b25c' ,
+--@vcrReturnValue OUT,@vcrErrorMessage OUT ,     @LastLoginTime OUT , @intunsuccessfulattempts OUT 
+
+
+--EXEC [dbo].[usp_GetEntityProcessHistory] 2 ,'an_001_2021'
+--EXEC [dbo].[usp_GetEntityList] 1
+-- select * from Entities
+select vcrDisplayCSID,* from Entities -- where intuserid=1
+--update entities set vcrDisplayCSID='ahm_003_2021' where intEntitiesId in (12,13)
+select * from StatusMaster
+select * from EntityStatusMaster 
+
+

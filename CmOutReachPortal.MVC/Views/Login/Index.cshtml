@@ -1,0 +1,717 @@
+﻿@model CmOutReachPortal.Application.ViewModels.AuthenticateUser
+@using Microsoft.Extensions.Configuration;
+@inject IConfiguration Configuration
+
+
+@{
+    Layout = null;
+}
+@{
+    var isCaptchaRequired = ViewBag.isCaptchaRequired as string ?? "";
+}
+<!doctype html>
+<html lang="en">
+<head>
+    <title>Client Portal</title>
+    <!-- Required meta tags -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <link rel="icon" href="~/images/favIcon.png" sizes="30x30" type="image/png">
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href=@Url.Content("~/css/bootstrap.min.css")>
+    <link rel="stylesheet" href=@Url.Content("~/css/input-material.css")>
+    <!-- Custom Css -->
+    <link rel="stylesheet" href=@Url.Content("~/css/style.css")>
+
+    <!-- Responsive Css -->
+    <link rel="stylesheet" href=@Url.Content("~/css/responsive.css")>
+    <style>
+        .minW input {
+            min-width: 143px;
+        }
+    </style>
+
+</head>
+<body class="loginPage">
+
+    <div class="row m-0 h-100 align-items-center">
+        <div class="col-md-6 h-100 loginBg">
+            <div class="loginOpacity"></div>
+            <div class="d-flex align-items-center h-100 justify-content-center flex-column px-5 position-relative">
+                <div class="innerContent">
+                    <h1 class="text-white">
+                        <span class="Light font-25">An</span> <br>
+                        <span class="Regular font-35">Integrated Solution</span> <br>
+                        <span class="Light font-25">for your</span> <span class="BlackFamily font-35">KYC Needs</span>
+                    </h1>
+                </div>
+                <div class="mt-4 mt-xl-5 vectorImg"> <img src="images/login_vector.svg" class="img-fluid" alt="" draggable="false" /> </div>
+            </div>
+        </div>
+        <div class="col-sm-6 px-5">
+            <div class="loginForm m-auto ">
+                <div class="loginLogo d-flex align-items-center ml-n2">
+                    <img src="@ViewData["LoginImage"]" alt="" style="@ViewData["LoginImageProps"] max-height:5rem;" class="clientLogo" />
+
+                    @*<img src="~/images/baird_logo.svg" style="@ViewData["LoginImageProps"] max-height:5rem;" class="clientLogo" />*@
+
+                </div>
+                @* <form action="@Url.Action("ValidatetUser", "Login")" data-ajax="true" data-ajax-
+                      method="POST" data-ajax-success="onSuccessData" id="form0" autocomplete="off">
+                    @Html.AntiForgeryToken() *@
+                <div class="loginDiv ">
+                    <div class="form-group input-material mb-4 mt-4">
+                        @Html.TextBoxFor(m => m.UserName, new
+                        {
+                            id = "name-field",
+                                                @autocomplete = "off",
+                                                @class = "form-control"
+                                                })
+                        <label for="name-field">Email Address</label>
+                        <span class="d-block text-danger pt-1" id="UserName-error"></span>
+                    </div>
+                    <div class="form-group input-material mb-0 mt-4">
+                        @Html.TextBoxFor(m => m.Password, new
+                                                {
+                            id = "password-field",
+                                                @class = "form-control",
+                                                @type = "password",
+                                                @autocomplete = "off"
+                                                })
+                        <label for="password-field">Password</label>
+                        <span class="d-block text-danger pt-1" id="Password-error"></span>
+                    </div>
+                    @Html.TextBoxFor(m => m.hdnPassword, new
+                                        {
+                        style = "display: none;",
+                                        @type = "password",
+                                        @autocomplete = "off"
+                                        })
+                    <div class="d-flex justify-content-end align-items-center mt-2"> 
+                        <div> <a href="javascript:void(0);" class="forgotBtn text-black-50  Regular font-12"> Forgot password ? </a> </div>
+                    </div>
+                  
+
+                    @if (isCaptchaRequired.Contains("yes"))
+                    {
+                    //     <div class="capchaWrapper  mt-2">
+                    //         <div class="log_Captcha row" style="display:block;">
+                    //             <div class="col">
+
+                    //                 <img src="@Url.Action("GetCaptchaImage", "Login")" title="Captcha" id="imgCaptcha" class="captchaImg" />
+                    //             </div>
+                    //             <div class="col align-self-center mb-4">
+                    //                 <img src="~/Images/refresh_icon.svg" style="cursor: pointer; " id="imgRefresh" />
+                    //             </div>
+                    //             @Html.TextBoxFor(m => m.CaptchaInputText, new { id = "captcha-field",  @class = "form-control",  @autocomplete = "off"    })
+                    //         <span class="d-block text-danger pt-1" id="captcha-field-error"></span> 
+                    //     </div>
+                    // </div>
+
+                        <div class="capchaWrapper mt-2 mb-3 pb-1">
+                            <div class="log_Captcha">
+                                <div class="row  align-items-center">
+                                    <div class="col-md-5">
+                                        <div class="form-group input-material mb-0 mt-0">
+                                            @Html.TextBoxFor(m => m.CaptchaInputText, new { id = "captcha-field", @class = "form-control",   @autocomplete = "off",  @placeholder = ""  }) 
+                                        <label for="password-field">Captcha</label>
+                                    </div> 
+                                </div>
+                                <div class="col-auto align-self-center px-0">
+                                        <img src="~/images/refresh_icon.svg" alt="refresh_icon" style="cursor: pointer;" id="imgRefresh" data-toggle="tooltip" title="Refresh" />
+                                </div>
+                                <div class="col">
+                                    <div class="border rounded">
+                                        <img src="@Url.Action("GetCaptchaImage", "Login")" alt="GetCaptchaImage" data-toggle="tooltip" title="Captcha" id="imgCaptcha" class="captchaImg " style="width: auto; height: 2.4rem;" />
+                                    </div>
+                                </div> 
+                            </div>
+                                <span id="captcha-field-error" class="field-validation-error text-danger"></span>
+
+                        </div>
+                    </div>
+
+                                        }
+                    @* /*END Captcha*/ *@
+
+       
+
+                    <div id="otp-section" style="display:none;">
+                        <div class="form-group input-material mb-0 mt-4">
+                            <input type="text" id="OTPInputText" name="OTPInputText" maxlength="6" class="form-control" autocomplete="one-time-code" />
+                            <label for="OTPInputText">OTP</label>
+                            <span class="d-block text-danger pt-1" id="OTP-error"></span>
+                        </div>
+
+                        <div class="mt-2">
+                            <button type="button" id="btnResendOtp" class="btn btn-link p-0" disabled>Resend OTP</button>
+                            <span id="otp-timer" class="text-muted ml-2"></span>
+                        </div>
+                    </div>
+
+                    <div class="text-left mt-4">
+                        <button id="btnLogin" class="btn bg-generic font-14 rounded-pill text-white px-5 py-2 shadow">Login</button>
+                    </div>
+                </div>
+                <div id="msgDiv1" class="alert alert-dismissible fade show mt-4" role="alert" style="display:none;">
+                    <label id="lblErrormsg" class="mb-0"></label>
+                    <button type="button" class="close pt-2" id="msgDivClose1">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                @* </form> *@
+                <div class="changePasswordDiv" style="display: none;">
+                    <div class="form-group input-material mb-0 mt-4">
+                        @*<input type="text" class="form-control" id="email-field" autocomplete="off">
+                            <label for="email-field">Email Address</label>*@
+
+                        @Html.TextBoxFor(m => m.ForgotUserName, new
+                        {
+                            id = "Forgotemail-field",
+                                                @class = "form-control",
+                                                @autocomplete = "off"
+                                                })
+                        <label for="email-field">Email Address</label>
+                        <span class="d-block text-danger pt-1">@Html.ValidationMessageFor(m => m.ForgotUserName)</span>
+
+                    </div>
+                    <div class="d-flex justify-content-end align-items-center mt-2">
+                        <div> <a href="javascript:void(0);" class="backBtn text-black-50   Regular font-12">  Return to Login</a> </div>
+                    </div>
+                    <div class="text-left mt-4">
+                        <button id="btnSend" class="btn bg-generic font-14 rounded-pill  px-5 py-2 text-white text-uppercase">Send</button>
+                    </div>
+
+                    <div id="msgDiv2" class="alert alert-dismissible fade show mt-4" role="alert" style="display:none;">
+                        <label id="lblForgotPassErrormsg" class="mb-0"></label>
+                        <button type="button" class="close pt-2" id="msgDivClose2">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <span class="copyRights text-black-50 font-12">Powered by &copy;eClerx</span>
+    <div id="appLoginUrls" class="hideDiv"
+         data-appIsCaptchaConfigured='@Configuration["isCaptchaRequired"]'>
+    </div>
+
+    <!-- Optional JavaScript -->
+    <!-- jQuery first, then Popper.js, then Bootstrap JS -->
+
+    <script nonce="@Html.ScriptWithNonce()" src=@Url.Content("~/js/jquery-3.7.0.min.js")></script>
+    <script nonce="@Html.ScriptWithNonce()" src=@Url.Content("~/js/popper.min.js")></script>
+    <script nonce="@Html.ScriptWithNonce()" src=@Url.Content("~/js/bootstrap.min.js")></script>
+
+    <script nonce="@Html.ScriptWithNonce()" src=@Url.Content("~/js/materialize-inputs.jquery.js")></script>
+    @*<script nonce="@Html.ScriptWithNonce()" src=@Url.Content("~/js/jquery-2.2.4.min.js")></script>*@
+    <script nonce="@Html.ScriptWithNonce()" src=@Url.Content("~/Scripts/jquery.validate.js")></script>
+    @* <script nonce="@Html.ScriptWithNonce()" src=@Url.Content("~/Scripts/jquery.unobtrusive-ajax.min.js")></script> *@
+    <script nonce="@Html.ScriptWithNonce()" src=@Url.Content("~/Scripts/jquery.validate.unobtrusive.js")></script>
+    <script nonce="@Html.ScriptWithNonce()" src=@Url.Content("~/Scripts/ResetFormAndValidation.js")></script>
+    <script nonce="@Html.ScriptWithNonce()" src=@Url.Content("~/js/aes.js")></script>
+
+
+    <script nonce="@Html.ScriptWithNonce()">
+        var isCaptchaConfigured;
+                var otpTimerHandle = null;
+        var otpSecondsLeft = 0;
+        var otpDefaultCooldown = 120;
+
+        function startOtpTimer(seconds) {
+            otpSecondsLeft = seconds;
+            $('#btnResendOtp').prop('disabled', true);
+
+            if (otpTimerHandle) {
+                clearInterval(otpTimerHandle);
+                otpTimerHandle = null;
+            }
+
+            $('#otp-timer').text('Resend in ' + otpSecondsLeft + 's');
+
+            otpTimerHandle = setInterval(function () {
+                otpSecondsLeft--;
+
+                if (otpSecondsLeft <= 0) {
+                    clearInterval(otpTimerHandle);
+                    otpTimerHandle = null;
+                    $('#otp-timer').text('You can resend now');
+                    $('#btnResendOtp').prop('disabled', false);
+                    return;
+                }
+
+                $('#otp-timer').text('Resend in ' + otpSecondsLeft + 's');
+            }, 1000);
+        }
+
+        $(document).ready(function () {
+            localStorage.clear();
+            // SETTING isCaptchaConfigured GLOBALLY in LAYOUT PAGE
+            isCaptchaConfigured = ($("#appLoginUrls").attr('data-appIsCaptchaConfigured')).toLowerCase();
+            var cYear = new Date().getFullYear();
+            $('#CurrentYear').text(cYear);
+
+            BindLogo();
+
+            setTimeout(function () {
+                $('.ice_berg').css('left', 13 + '%');
+
+            }, 500);
+
+            setTimeout(function () {
+                $('.white_bg').css('right', 0 + 'px');
+            }, 800);
+
+            setTimeout(function () {
+                $('.big_color').css('opacity', 1);
+                $('.big_color').css('transform', 'rotate(0deg)');
+            }, 800 * 2);
+
+            $('.log_f1 input').bind("focus blur", function (event) {
+                // event.stopPropagation();
+                if (event.type == "focus") {
+                    // Input focused/clicked
+                    $(this).parent('.log_f1').parent('.log_fld').addClass('active');
+                }
+
+                else if (event.type == "blur") {
+                    // Lost focus
+                    $('.log_fld').removeClass('active');
+                }
+            });
+
+            $('.btn-wave').on('click', function (ev) {
+
+                var div = $('<div/>'),
+                    xPos = ev.pageX - $(this).offset().left,
+                    yPos = ev.pageY - $(this).offset().top,
+                    rippleSide = $(this).height();
+
+                div.css({
+                    "height": rippleSide,
+                    "width": rippleSide,
+                    top: yPos - (rippleSide / 2),
+                    left: xPos - (rippleSide / 2),
+                    "background": $(this).data("ripple-color")
+                }).addClass('ripple-effect').appendTo($(this));
+                setTimeout(function () {
+                    div.remove();
+                }, 2000);
+            });
+
+            $('#return').click(function () {
+                //$('.forgot_d').removeClass('forgotform');
+                $('.log_inner_box').removeClass('forgotform');
+                //$('.forgot_c').removeClass('forgotform');
+            });
+
+            $("#btnLogin").click(function () {
+
+                // var userName = $('#name-field').val();
+                // var pwd = $('#password-field').val();
+                // if (userName != '' && userName != null && pwd != null && pwd != '') {
+                //     $('#name-field').removeClass('border-danger');
+                //     $('#password-field').removeClass('border-danger');
+                //     EncryptPassword(fnLoginSubmitted);
+                // }
+                // else {
+                //     $('#name-field').removeClass('border-danger');
+                //     $('#password-field').removeClass('border-danger');
+                // }
+                EncryptPassword(fnLoginSubmitted);
+            });
+            
+            function fnLoginSubmitted() {
+                var obj = new Object();
+                obj.UserName = $('#name-field').val();
+                obj.hdnPassword = $("#hdnPassword").val();
+                obj.Password = $('#password-field').val();
+                if (isCaptchaConfigured == "yes") {
+                    obj.CaptchaInputText = $("#captcha-field").val();
+                }
+
+                if ($('#otp-section').is(':visible')) {
+                 obj.OTPInputText = $('#OTPInputText').val();
+                }
+                //var reqObj = { __RequestVerificationToken: gettoken(), Au: obj }
+                // CallAjaxWithDataEncodeURI('@Url.Action("ValidatetUser", "Login")', 'Json', reqObj, "POST",
+                //     function (response) {
+                $.ajax({
+                    url: '@Url.Action("ValidatetUser", "Login")',
+                    type: "POST",
+                    dataType: "json",
+                    data: { __RequestVerificationToken: gettoken(), Au: obj  },
+                   success: function (response) {
+                       $('#lblErrormsg').html('');
+                       $('#UserName-error').html('');
+                       $('#Password-error').html('');
+                       if (response == "Au.Password|Au.UserName" || response == "Au.UserName" || response == "Au.Password" 
+                            || response == "Au.Password|Au.UserName|Au.CaptchaInputText" || response == "Au.CaptchaInputText" || response == "Au.Password|Au.CaptchaInputText"
+                            || response == "Au.UserName|Au.CaptchaInputText") {
+                           var errors = response.split("|");
+                           for (var item = 0; errors.length > item; item++) {
+                               if (errors[item] == "Au.UserName") {
+                                   $('#UserName-error').html("Please Enter Username.");
+                               }
+                               if (errors[item] == "Au.Password") {
+                                   $('#Password-error').html("Please Enter Password.");
+                               }
+                               if (errors[item] == "Au.CaptchaInputText") {
+                                   $('#captcha-field-error').html("Please Enter Captcha.");
+                               }
+                           }
+                       }
+                       else
+                       {
+                           $('#lblErrormsg').html('');
+                           $('#UserName-error').html('');
+                           $('#Password-error').html('');
+                           $('#captcha-field-error').html('');
+                            // $('#lblErrormsg').text('');
+                            $('#msgDiv1').hide();
+
+                            if (response.indexOf('1~') > -1) {
+                                var UnsuccessulAttempts = response.split('~');
+
+                                $('#lblErrormsg').text("Incorrect username or password.You have exhausted " + UnsuccessulAttempts[1]
+                                    + "/ 5 attempts before your account is locked ");
+                                $('#msgDiv1').addClass('alert-danger');
+                                $('#msgDiv1').show();
+                            }
+                            else if
+                                (response == "1") {
+                                $('#lblErrormsg').text("Incorrect username or password.");
+                                $('#msgDiv1').addClass('alert-danger');
+                                $('#msgDiv1').show();
+                            }
+                            else if (response == "2") {
+                                $('#lblErrormsg').text("Logon failure: you have been deactivated on tool.");
+                                $('#msgDiv1').addClass('alert-danger');
+                                $('#msgDiv1').show();
+                            }
+                            else if (response == "3") {
+                                $('#lblErrormsg').text("Invalid Captcha.");
+                                $('#msgDiv1').addClass('alert-danger');
+                                $('#msgDiv1').show();
+                            }
+
+                            else if (response === "OTPRequired") {
+                              $('#otp-section').show();
+                              $('#OTP-error').hide();
+                              $('#name-field, #password-field').prop('readonly', true);
+                              $('#btnLogin').text('Verify OTP');
+                              startOtpTimer(otpDefaultCooldown);
+                            } else if (response === "InvalidOTP") {
+                              // $('#OTP-error').text("Invalid OTP. Please try again.").show();
+                               $('#OTP-error')
+                                .removeClass('text-success')
+                                .addClass('text-danger')
+                                .text("Invalid OTP. Please try again.")
+                                .show();
+                            } else if (response === "OTPError") {
+                            // $('#OTP-error').text("Failed to send OTP. Please try again later.").show();
+                            $('#OTP-error')
+                                .removeClass('text-success')
+                                .addClass('text-danger')
+                                .text("Failed to send OTP. Please try again later.")
+                                .show();
+                            }
+                            else {
+                                //alert(response);
+
+                                var mySettingVariable = "@Configuration["ChangePasswordRedirectURL"]";
+
+                                if (response == "7") {
+                                    window.location.href = mySettingVariable; //"../cmClientOutReach/Login/SaveNewPassword?intDisableHeader=0";
+                                }
+                                else {
+                                    window.location.href = response;
+                                }
+                            }
+                       }
+                    },
+                    error: function (err, e) {
+
+                    }
+                });
+            }
+
+
+            $(".forgotBtn").click(function () {
+                $(".loginDiv").slideUp();
+                $(".changePasswordDiv").slideDown();
+
+                $('#msgDiv1').hide();
+                $('#lblErrormsg').text('');
+                $('#lblErrormsg').val('');
+
+                $('#msgDiv2').hide();
+                $('#lblForgotPassErrormsg').text('');
+                $('#lblForgotPassErrormsg').val('');
+
+
+            });
+
+            $(".backBtn").click(function () {
+                $(".loginDiv").slideDown();
+                $(".changePasswordDiv").slideUp();
+
+                $('#msgDiv1').hide();
+                $('#lblErrormsg').text('');
+                $('#lblErrormsg').val('');
+
+                $('#msgDiv2').hide();
+                $('#lblForgotPassErrormsg').text('');
+                $('#lblForgotPassErrormsg').val('');
+
+                $('#captcha-field').val('');
+                $('#captcha-field').text('');
+                RefreshCaptcha();
+
+            });
+
+            // enable material-style inputs in entire body
+            $('body').materializeInputs();
+        });
+        function gettoken() {
+                var token = '@Html.AntiForgeryToken()';
+                token = $(token).val();
+                return token;
+           }
+        function BindLogo() {
+            $.ajax({
+                type: "GET",
+                contentType: "application/json; charset=utf-8",
+                url: "@Url.Action("GetLoginClientLogo", "Login")",
+                headers: { "RequestVerificationToken": $('input[name="__RequestVerificationToken"]').val() },
+                async: false,
+                dataType: 'html',
+                data:  null ,
+                //beforeSend: function () {
+                //    $(".blockLoader").show();
+                //},
+                success: function (response) {
+                    //alert("/images/"  + response);
+
+                    if (response != "" && response != null && response != undefined) {
+                        //var img = ("/images/" + response);
+                        $("#clientLogo").attr('src', response);
+                    }
+                },
+
+                error: function (xhr, ajaxOptions, thrownError) {
+                    if (xhr.status != 408) {
+
+                    }
+                    //alert('Could not load data.');
+                }
+            });
+        }
+        $("#imgRefresh").on("click",function(){
+            RefreshCaptcha();
+        });
+        $("#btnSend").on("click",function(){
+            ForgotSubmit();
+        });
+        function EncryptPassword(AsynCallBackFuncName) {
+           var key1 = '@ViewData["encryptKey"].ToString()';
+            //alert(key1);
+            var key = CryptoJS.enc.Utf8.parse(key1);
+            var iv = CryptoJS.enc.Utf8.parse(key1);
+            var encryptedpassword = CryptoJS.AES.encrypt(CryptoJS.enc.Utf8.parse($('#password-field').val()),
+                    key, { keySize: 128 / 8, iv: iv, mode: CryptoJS.mode.CBC, padding: CryptoJS.pad.Pkcs7 });
+            $("#hdnPassword").val(encryptedpassword);
+            //alert($("#hdnPassword").val());
+            AsynCallBackFuncName();
+        }
+
+        $("#name-field").change(function () {
+            var txt = $(this).val();
+            if (txt == '') {
+                $(this).addClass('border-danger');
+            }
+            else {
+                $(this).removeClass('border-danger');
+            }
+        });
+
+        $("#password-field").change(function () {
+            var txt = $(this).val();
+            if (txt == '') {
+                $(this).addClass('border-danger');
+            }
+            else {
+                $(this).removeClass('border-danger');
+            }
+        });
+               
+        $('#btnResendOtp').on('click', function () {
+            $('#OTP-error').removeClass('text-success').addClass('text-danger').text('').hide();
+
+            $.ajax({
+                url: '@Url.Action("ResendOtp", "Login")',
+                type: 'POST',
+                dataType: 'json',
+                data: { __RequestVerificationToken: gettoken() },
+                success: function (response) {
+                    if (typeof response === 'string' && response.indexOf('OTPSent~') === 0) {
+                        var parts = response.split('~');
+                        var seconds = parseInt(parts[1]) || otpDefaultCooldown;
+                        $('#OTP-error').removeClass('text-danger').addClass('text-success').text('OTP resent successfully.').show();
+                        startOtpTimer(seconds);
+                    } else if (typeof response === 'string' && response.indexOf('Wait~') === 0) {
+                        var waitParts = response.split('~');
+                        var remaining = parseInt(waitParts[1]) || otpDefaultCooldown;
+                        $('#OTP-error').removeClass('text-success').addClass('text-danger').text('Please wait before resending OTP.').show();
+                        startOtpTimer(remaining);
+                    } else if (response === 'SessionExpired') {
+                        $('#OTP-error').removeClass('text-success').addClass('text-danger').text('Session expired. Please login again.').show();
+                    } else {
+                        $('#OTP-error').removeClass('text-success').addClass('text-danger').text('Failed to resend OTP. Please try again later.').show();
+                    }
+                },
+                error: function () {
+                    $('#OTP-error').removeClass('text-success').addClass('text-danger').text('Failed to resend OTP. Please try again later.').show();
+                }
+            });
+        });
+
+    </script>
+
+    <script nonce="@Html.ScriptWithNonce()" type="text/javascript">
+
+        function RefreshCaptcha() {
+            var img = $('#imgCaptcha');
+            var src = img.attr('src');
+            var i = src.indexOf('?dummy=');
+            src = i != -1 ? src.substring(0, i) : src;
+
+            var d = new Date();
+            img.attr('src', src + '?dummy=' + d.getTime());
+        }
+
+        // function onSuccessData(response) {
+
+        //     $('#lblErrormsg').text('');
+        //     $('#msgDiv1').hide();
+
+        //     if (response.indexOf('1~') > -1) {
+        //         var UnsuccessulAttempts = response.split('~');
+
+        //         $('#lblErrormsg').text("Incorrect username or password.You have exhausted " + UnsuccessulAttempts[1]
+        //             + "/ 5 attempts before your account is locked ");
+        //         $('#msgDiv1').addClass('alert-danger');
+        //         $('#msgDiv1').show();
+        //     }
+        //     else if
+        //         (response == "1") {
+        //         $('#lblErrormsg').text("Incorrect username or password.");
+        //         $('#msgDiv1').addClass('alert-danger');
+        //         $('#msgDiv1').show();
+        //     }
+        //     else if (response == "2") {
+        //         $('#lblErrormsg').text("Logon failure: you have been deactivated on tool.");
+        //         $('#msgDiv1').addClass('alert-danger');
+        //         $('#msgDiv1').show();
+        //     }
+        //     else if (response == "3") {
+        //         $('#lblErrormsg').text("Invalid Captcha.");
+        //         $('#msgDiv1').addClass('alert-danger');
+        //         $('#msgDiv1').show();
+        //     }
+        //     else {
+
+        //         var mySettingVariable = "@Configuration["ChangePasswordRedirectURL"]";
+
+        //         if (response == "7") {
+        //             window.location.href = mySettingVariable; //"../cmClientOutReach/Login/SaveNewPassword?intDisableHeader=0";
+        //         }
+        //         else {
+        //             window.location.href = response;
+        //         }
+        //     }
+        // }
+
+        function ForgotSubmit() {
+            $('#lblForgotPassErrormsg').text("");
+            $('#msgDiv2').hide();
+
+            var vcrUserName = $.trim($('#Forgotemail-field').val());
+
+            if (vcrUserName != '' && vcrUserName != null && vcrUserName != undefined && vcrUserName.length <= 50) {
+                $("#Forgotemail-field").removeClass('border-danger');
+
+                $.ajax({
+                    url: '@Url.Action("ForgotPassword", "Login")',
+                    type: "POST",
+                    //headers: { "RequestVerificationToken": $('input[name="__RequestVerificationToken"]').val() },
+                    dataType: "json",
+                    data: { __RequestVerificationToken: gettoken(), UserName: vcrUserName },
+                    success: function (data) {
+                        $('#lblForgotPassErrormsg').text(data);
+                        $('#lblForgotPassErrormsg').show();
+                        $('#msgDiv2').addClass('alert-danger');
+                        $('#msgDiv2').show();
+
+                        if (data == "Password Sent to the Registered Email ID") {
+                            //alert(data);
+                            $('#lblForgotPassErrormsg').text(data);
+                            $('#lblForgotPassErrormsg').show();
+                            $('#msgDiv2').removeClass('alert-danger');
+                            $('#msgDiv2').addClass('alert-success');
+                            $('#msgDiv2').show();
+                            $('#ForgotPassword').css('display', 'none');
+                            $('#form0').css('display', 'block');
+                        }
+                        else {
+                            //alert(data);
+                            $('#lblForgotPassErrormsg').text(data);
+                            $('#lblForgotPassErrormsg').show();
+                            $('#msgDiv2').removeClass('alert-success');
+                            $('#msgDiv2').addClass('alert-danger');
+                            $('#msgDiv2').show();
+                            $('#lblForgotPassErrormsg').removeClass('field-validation-error');
+                            $('#ForgotPassword').css('display', 'none');
+                            $('#form0').css('display', 'block');
+                        }
+                    },
+                    error: function (err, e) {
+                    }
+                });
+            }
+            else {
+              //  $("#txtForgetUserName").addClass('border-danger');
+                if (vcrUserName == '' || vcrUserName == null || vcrUserName == undefined) {
+                    $('#lblForgotPassErrormsg').text("Please enter email address.");
+                    $('#lblForgotPassErrormsg').show();
+                    $('#msgDiv2').addClass('alert-danger');
+                    $('#msgDiv2').show();
+                    //return false;
+                } else if (vcrUserName.length > 50) {
+                    $('#lblForgotPassErrormsg').text("Max 50 Characters.");
+                    $('#lblForgotPassErrormsg').show();
+                    $('#msgDiv2').addClass('alert-danger');
+                    $('#msgDiv2').show();
+                    //return false;
+                }
+            }
+        }
+
+        $("#msgDivClose1").on('click', function () {
+            $('#msgDiv1').hide();
+            $('#lblErrormsg').text('');
+            $('#lblErrormsg').val('');
+        });
+
+        $("#msgDivClose2").on('click', function () {
+            $('#msgDiv2').hide();
+            $('#lblForgotPassErrormsg').text('');
+            $('#lblForgotPassErrormsg').val('');
+        });
+
+    </script>
+
+</body>
+</html>

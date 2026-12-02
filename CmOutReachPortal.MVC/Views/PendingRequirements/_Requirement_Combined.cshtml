@@ -1,0 +1,1203 @@
+﻿@model CmOutReachPortal.Domain.Models.PendingRequirementDataList
+@{
+
+
+    var EntityID = ViewData["EntityID"];
+}
+<script nonce="@Html.ScriptWithNonce()">
+    var antiForgeryHeaderToken = { __RequestVerificationToken: $('#__AjaxAntiForgeryForm input[name=__RequestVerificationToken]').val() };
+</script>
+<div id="__AjaxAntiForgeryForm">@Html.AntiForgeryToken()</div>
+@{
+    var HeaderData = Model.RequirementMaster.listAttribute.Where(x => x.isHeader == true).ToList();
+    var addInputbtn = "";
+    var bitReadOnly = ViewBag.bitReadOnly;
+    // var isScreeningParallel = Convert.ToBoolean(Session["bitScreeningParallel"]);
+    //var bitReadOnlyScreeningAttribute = ViewBag.readOnlyAlternateRequirement == null ? false : ViewBag.readOnlyAlternateRequirement;
+    var IsReadOnlyReq = 0;
+    var IsInitiateSelfScreening = 0;
+    var bitIsMarkError = 0;
+
+    if (Model != null && Model.RequirementMaster.listAttribute != null &&
+     Model.RequirementMaster.listAttribute.Count > 0 &&
+     Model.RequirementMaster.listAttribute.Any(attr => attr.IsReadOnlyAttribute == true))
+    {
+        IsReadOnlyReq = 1;
+
+    }
+    else
+    {
+        IsReadOnlyReq = 0;
+    }
+    if (Model != null && Model.RequirementMaster.listAttribute != null &&
+ Model.RequirementMaster.listAttribute.Count > 0 &&
+ Model.RequirementMaster.listAttribute.Any(attr => attr.IsInitiateSelfScreening == true))
+    {
+        IsInitiateSelfScreening = 1;
+
+    }
+    else
+    {
+        IsInitiateSelfScreening = 0;
+    }
+
+    if (Model != null && Model.RequirementMaster.listAttribute != null &&
+Model.RequirementMaster.listAttribute.Count > 0 &&
+Model.RequirementMaster.listAttribute.Any(attr => attr.bitIsMarkError == true))
+    {
+        bitIsMarkError = 1;
+
+    }
+    else
+    {
+        bitIsMarkError = 0;
+    }
+
+    //     if (bitReadOnly == true ||
+    // (Session["FunctionID"] != null
+    // && (Convert.ToInt32(Session["FunctionID"]) == 4
+    // || Convert.ToInt32(Session["FunctionID"]) == 5
+    // || Convert.ToInt32(Session["FunctionID"]) == 8
+    // || Convert.ToInt32(Session["FunctionID"]) == 9
+    // || Convert.ToInt32(Session["FunctionID"]) == 10
+    // || Convert.ToInt32(Session["FunctionID"]) == 11))
+    // || IsReadOnlyReq == 1
+    // )
+    //     {
+    //addInputbtn = "disabled";
+    // }
+    <input type="hidden" id="hdnIsReadOnlyAltReq" value="@IsReadOnlyReq" />
+    <input type="hidden" id="IsInitiateSelfScreening" value="@IsInitiateSelfScreening" />
+    <input type="hidden" id="bitIsMarkError" value="@bitIsMarkError" />
+    for (int i = 0; i < HeaderData.Count; i++)
+    {
+        string accordianID = "";
+        string accordianDivID = "";
+        accordianID = "heading" + Convert.ToString(i);
+        accordianDivID = "collapseOneH" + Convert.ToString(i);
+        string Collapsed = "";
+        string show = "";
+        show = "show";
+        List<CmOutReachPortal.Domain.Models.AttributeControls> ChildData;
+        var AttributeCount = Model.RequirementMaster.listAttribute.Where(x => x.intParentID == HeaderData[i].intAttributeID && x.isDummyReference == false).Count();
+        if (AttributeCount > 0)
+        {
+            ChildData = Model.RequirementMaster.listAttribute.Where(x => x.intParentID == HeaderData[i].intAttributeID && x.isDummyReference == false).ToList();
+        }
+        else
+        {
+            ChildData = Model.RequirementMaster.listAttribute.Where(x => x.intParentID == HeaderData[i].intAttributeID).ToList();
+        }
+
+
+        List<CmOutReachPortal.Domain.Models.AttributeControls> ChildDataDummyReference = Model.RequirementMaster.listAttribute.Where(x => x.intParentID == HeaderData[i].intAttributeID && x.isDummyReference == true).ToList();
+        // List<ComplianceBL.SubProduct> products = Model.SubProduct;
+
+        @*<br>*@
+
+        <div class="d-flex  topStrip py-2 align-items-center" id="DivTopStrip">
+
+            <div class="card-header  py-1 @Collapsed" role="tab" id="@accordianID" href="#@accordianDivID" data-toggle="collapse" data-parent="#accordionH" aria-expanded="false" aria-controls="@accordianDivID">
+                <input type="hidden" id="HeaderID" value="@HeaderData[i].intAttributeID" />
+                <a class="card-title text-generic text-uppercase">
+                    @(HeaderData[i].IsHidden == false ? HeaderData[i].StrControlGroupName : "")
+                </a>
+            </div>
+            <div class="col-lg-4 col-auto   pr-0 ml-auto mr-5">
+                <div class=" row pb-2">
+                    @if (HeaderData[i].bitMultiple == true && HeaderData[i].intAttributeID == 597)
+                    {
+                        <div class="col  pr-0">
+                            <div id="searchAppend" class="searchAppend"><div id="productDataTable_filter" class="dataTables_filter"><label><a class="btn searchBtn" id="searchBtn" style="position:absolute; right:10px; opacity:.6;"><i class="fa fa-search"></i></a><input type="search" id="txtSearchParty" class="form-control form-control-sm" placeholder="Search..." aria-controls="productDataTable"></label></div></div>
+                        </div>
+                        <div class="col-auto  position-relative z1 @addInputbtn" id="DivAddPartyData">
+                            <button type="button" class="btn btn-generic shadow-none ml-2 font-12 py-1 px-3 btnAddParty" id="AddAlternatePartySection_@HeaderData[i].intSectionID" data-toggle="modal" data-target="" data-reqtransid="@HeaderData[i].intCaseRequirementTransID">
+                                <span class="font-16 d-inline-block align-middle ml-n1 mr-1">+ </span> Add
+                            </button>
+                        </div>
+                    }
+                    else if (HeaderData[i].bitMultiple == true)
+                    {
+                        <div class="col pr-0">
+                            <div id="searchAppend" class="searchAppend "><div id="productDataTable_filter" class="dataTables_filter"><label><a class="btn searchBtn font-12" id="searchBtn" style="position:absolute; right:0px; opacity:.4;"><i class="fa fa-search"></i></a><input type="search" id="txtSearchAlternateName" class="form-control form-control-sm" placeholder="Search..." aria-controls="productDataTable"></label></div></div>
+                        </div>
+                        <div class="col-auto @addInputbtn" id="DivAddPartyData">
+                            <button type="button" class="btn btn-outline-generic shadow-none font-12 py-1 px-3 btnAddParty" id="AddAlternatePartySection_@HeaderData[i].intSectionID" data-toggle="modal" data-target="" data-reqtransid="@HeaderData[i].intCaseRequirementTransID">
+                                <span class="font-12 d-inline-block align-middle ml-n1 mr-1">+ </span> Add
+                            </button>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        if (HeaderData[i].bitMultiple == false)
+        {
+            <div class="card mb-0">
+                <div class="collapse border-0 @show" id="@accordianDivID" role="tabpanel" aria-labelledby="@accordianID">
+                    <div class="row m-0 shadow-none tabularView " id="">
+                        <input type="hidden" id="hdnIsdummyrefrence" value="-1">
+                        <input type="hidden" id="hdnIsMultiple" value="0" />
+                        @Html.Partial("~/Views/PendingRequirements/_Requirement_Single.cshtml", ChildData)
+                    </div>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="card mb-0">
+                <div class="collapse border-0 @show" id="@accordianDivID" role="tabpanel" aria-labelledby="@accordianID">
+                    @if (AttributeCount > 0 && ChildData.Count > 0)
+                    {
+                        <input type="hidden" id="hdnmaxRowno" value="@Model.RequirementMaster.intMaxRowno" />
+                        <input type="hidden" id="hdnminRowno" value="@Model.RequirementMaster.intMinRowno" />
+                        <input type="hidden" id="hdnSectionNo" />
+                        <input type="hidden" id="hdnChkAdd" />
+                        <input type="hidden" id="hdnIsdummyrefrence" value="0">
+                        <input type="hidden" id="hdnShowPartyDetails" />
+                        <input type="hidden" id="hdnIsMultiple" value="1" />
+
+
+                        @Html.Partial("~/Views/PendingRequirements/_Requirement_Multiple.cshtml", ChildData)
+                    }
+                    else
+                    {
+
+                        <input type="hidden" id="hdnmaxRowno" value="0" />
+                        <input type="hidden" id="hdnminRowno" value="1" />
+                        <input type="hidden" id="hdnIsdummyrefrence" value="1" />
+                        <input type="hidden" id="hdnShowPartyDetails" />
+                        <input type="hidden" id="hdnIsMultiple" value="1" />
+                        @Html.Partial("~/Views/PendingRequirements/_Requirement_Multiple_DummyReference.cshtml", ChildDataDummyReference)
+
+                    }
+
+
+                    @*<input type="hidden" id="hdnmaxRowno" value="@Model.RequirementMaster.intMaxRowno" />
+                    <input type="hidden" id="hdnminRowno" value="@Model.RequirementMaster.intMinRowno" />
+                    <input type="hidden" id="hdnSectionNo" />
+                    <input type="hidden" id="hdnChkAdd" />
+                    <input type="hidden" id="hdnIsdummyrefrence" value="0">
+                    <input type="hidden" id="hdnShowPartyDetails" />
+                    <input type="hidden" id="hdnIsMultiple" value="1" />
+
+
+                    @Html.Partial("~/Views/PendingRequirements/_Requirement_Multiple.cshtml", ChildData)*@
+                </div>
+            </div>
+
+            // <div class="card mb-0" style="display:none" id="multipleReqReferenceDiv">
+            //     @if (ChildDataDummyReference.Count > 0)
+            //     {
+            //         @Html.Partial("~/Views/PendingRequirements/_Requirement_Multiple_DummyReference.cshtml", ChildDataDummyReference)
+            //     }
+            // </div>
+        }
+    }
+    <!-- Add this to your main view where you want the modal to appear -->
+    <script>
+
+                      $(document).ready(function () {
+
+                                $('.div-disabled .cls_ShowPartyDetails').css({
+            'pointer-events': 'auto',
+            'cursor': 'pointer'
+        });
+                         // var isFieldUpdateOnly = $('#isFieldUpdateOnly').val() === 'true';
+                          var intSectionNo = $('#intSectionNo').val();
+                          // var currentFunction = $('#currentRole').val();
+
+                          if (intSectionNo == 7 || intSectionNo == 14) {
+                              $('.partyMaster').show();
+                          } else {
+                              $('.partyMaster').hide();
+                          }
+
+                          // if (!isFieldUpdateOnly) {
+                          //     $('#DivAddPartyData').show();
+                          //     $('#FileUpload').show();
+                          //     $('#btnUploadExcel').show();
+                          // } else {
+                          //     $('#DivAddPartyData').hide();
+                          //     $('#FileUpload').hide();
+                          //     $('#btnUploadExcel').hide();
+                          // }
+
+                          // resetCounters();
+                          $('#hdnSectionNo').val(intSectionNo);
+                          $('#hdnIsMultiple').val('true');
+
+                          // if ($('#hdnEnableDisableAttr').val() != '') {
+                          //     EnableDisableFields(this, 0);
+                          // }
+                          // if ($("#intParentID").val() == '617') {
+                          //     MultipleAdddatadataTable();
+                          // }
+                          // else {
+                          //     stakeholderUpdateValueDataTable();
+                          // }
+                          //Show Last Screening Date
+                          // $('.screening-icon').on('mouseover', function () {
+                          //     var $this = $(this);
+                          //     var screeningID = $this.attr('data-ScreeningInfoUnqueID');
+
+                          //     if ($this.data('loading')) return;
+
+                          //     $this.data('loading', true);
+
+                          //     GetScreeningHistory(screeningID, $this);
+                          // });
+
+                          // $('.screening-icon').on('mouseleave', function () {
+                          //     const $that = $(this);
+
+                          //     hideTimer = setTimeout(() => {
+                          //         $that.popover('hide');
+                          //     }, 300);
+                          // });
+
+                          // $(document).on('mouseover', '.popover', function () {
+                          //     clearTimeout(hideTimer);
+                          // });
+
+                          // $(document).on('mouseleave', '.popover', function () {
+                          //     $('.screening-icon').popover('hide');
+                          // });
+                      });
+
+
+
+                $(document)
+        .off('click', '.btnAddParty')   // remove previous bindings
+        .on('click', '.btnAddParty', function (e) {
+            // debugger;
+            var btnId = $(this).attr('id');
+            var sectionNo = btnId.split('_')[1];
+           var reqtransid=$(this).attr('data-Reqtransid');
+            if (sectionNo == '7') {
+
+                       var intRowNo= $('#tblParty_7_'+reqtransid+' >tbody>tr').length;
+                       $('#hdnmaxRowno').val(intRowNo);
+                ShowPartyDetails(
+                    $(this),
+                    parseInt(intRowNo),
+                    0,
+                    sectionNo,
+                    true
+                );
+
+
+            } else {
+                AddParty($(this), "Show", sectionNo);
+            }
+        });
+        function AddParty(obj, anyVal,sectionNo) {
+            // debugger;
+              var $card = $(obj).closest('.cardrow');
+            var CurrentRequirementTransID = $(obj).attr('data-reqtransid');
+            var intCaseID = localStorage.getItem('intCaseID');
+            $('.dropdown').removeClass('show');
+            $('.dropdown-menu').removeClass('show');
+
+            var intRowNo = 0;
+
+                var $table = $("#tblParty_" + sectionNo +"_"+CurrentRequirementTransID);
+                var $container = $table.closest(".collapse");
+        var $hdnMaxRow = $container.find("#hdnmaxRowno");
+
+                if ($table.find("tr").length > 1) {
+
+                    intRowNo = parseInt($hdnMaxRow.val()) + 1;
+                    $hdnMaxRow.val(intRowNo);
+
+                } else {
+
+                    intRowNo = parseInt($hdnMaxRow.val());
+                    $hdnMaxRow.val(intRowNo);
+                }
+
+
+
+            if ($("#hdnIsdummyrefrence").val() == "1" && $table.hasClass("dummyreference")) {
+
+                $table.removeClass("dummyreference");
+            }
+            else if ($("#hdnIsdummyrefrence").val() == "1" && $table.hasClass("dummyreference") == false) {
+
+                var intRowNo = $hdnMaxRow.val();
+                var $lastRow = $table.find("tbody tr:last").clone();
+
+                // Clear Alternate Name (text input)
+                $lastRow.find('input[type="text"]').val("");
+                $lastRow.find('.textarea').val("");
+
+                 // Clear ALL select dropdowns properly
+        $lastRow.find('select').each(function () {
+            $(this).val("").change();
+
+            // Bootstrap Select Picker refresh
+            if ($(this).hasClass('selectpicker')) {
+                $(this).selectpicker('refresh');
+            }
+        });
+
+                // Clear ALL hidden inputs
+                $lastRow.find('input[type="hidden"][name="strUpdatedvalue1"]').val("");
+
+                // Set RowID
+                $lastRow.find('input[name="RowID"]').val(intRowNo);
+                $lastRow.find('input[name="strOutreachvalue"]').val("");
+                $lastRow.find('input[name="strUpdatedvalue12"]').val("");
+
+                $lastRow.find('a.cls_DeleteParty')
+                    .removeClass('cls_DeleteParty')
+                    .addClass('deletenewaddrow')
+                    .attr('data-val', intRowNo)
+                    .attr('id', intRowNo);
+
+                // Append cloned row
+                $table.find("tbody").append($lastRow);
+            }
+            else {
+
+                var $lastRow = $table.find("tbody tr:last").clone();
+
+                // Clear Alternate Name (text input)
+                $lastRow.find('input[type="text"]').val("");
+                 $lastRow.find('.textarea').val("");
+                 // Clear ALL select dropdowns properly
+        $lastRow.find('select').each(function () {
+            $(this).val("").change();
+
+            // Bootstrap Select Picker refresh
+            if ($(this).hasClass('selectpicker')) {
+                $(this).selectpicker('refresh');
+            }
+        });
+                // Clear ALL hidden inputs
+                $lastRow.find('input[type="hidden"][name="strUpdatedvalue1"]').val("");
+
+                // Set RowID
+                $lastRow.find('input[name="RowID"]').val(intRowNo);
+                $lastRow.find('input[name="strOutreachvalue"]').val("");
+                $lastRow.find('input[name="strUpdatedvalue12"]').val("");
+
+                $lastRow.find('a.cls_DeleteParty')
+                    .removeClass('cls_DeleteParty')
+                    .addClass('deletenewaddrow')
+                    .attr('data-val', intRowNo)
+                    .attr('id', intRowNo);
+
+                // Append cloned row
+
+                $table.find("tbody").append($lastRow);
+                  var $lastRowNew = $table.find("tbody tr:last")
+                          $lastRowNew.find('input[type="text"]').val("");
+
+                 // Clear ALL select dropdowns properly
+        $lastRowNew.find('select').each(function () {
+            $(this).val("").change();
+
+            // Bootstrap Select Picker refresh
+            if ($(this).hasClass('selectpicker')) {
+                $(this).selectpicker('refresh');
+            }
+        });
+                // Clear ALL hidden inputs
+                $lastRowNew.find('input[type="hidden"][name="strUpdatedvalue1"]').val("");
+
+                // Set RowID
+                $lastRowNew.find('input[name="RowID"]').val(intRowNo);
+                $lastRowNew.find('input[name="strOutreachvalue"]').val("");
+                $lastRowNew.find('input[name="strUpdatedvalue12"]').val("");
+
+                   $table.parent().parent().removeClass("d-none");
+                 $table.find("tbody tr:last").removeClass("d-none")
+            }
+        }
+
+
+
+                    $(document).on('click', '.deletenewaddrow', function () {
+                          $(this).closest('tr').remove();
+                      });
+
+                 $(document).on('click', ".cls_DeleteParty", function (e) {
+
+                         DeleteParty(this);
+
+
+
+                    });
+
+
+                  function DeleteParty(ROWIDCtrl, parentId = 0) {
+                      debugger;
+                      var id=ROWIDCtrl.parentElement.parentElement.parentElement.parentElement.id;
+                      var CurrentRequirementTransID=id.split('_')[2];
+
+                        if($("#hdnIsdummyrefrence").val() == "1" &&  $('#'+id+'>tbody').find('tr').length>1){
+
+                            $(ROWIDCtrl).closest('tr').remove();
+
+                     }
+                  else if($("#hdnIsdummyrefrence").val() == "1" &&  $('#'+id+'>tbody').find('tr').length==1){
+                      $('#'+id).addClass("dummyreference");
+
+                    }
+                     else{
+                          callConfirmationMSG('Do you want to proceed with deletion?');
+
+                          modalConfirm(function (confirm) {
+                              if (!confirm) return;
+                              console.log("SWati");
+                              SaveSubmitDetails(0, '','',0);
+                              $(ROWIDCtrl).popover('dispose');
+
+                              let ParentId = $(ROWIDCtrl)
+                                  .closest('tr')
+                                  .find('#intParentID')
+                                  .val();
+
+                              if ((ParentId === undefined || ParentId === '') && parentId !== 0) {
+                                  ParentId = parentId;
+                              }
+
+                              let ROWID = $(ROWIDCtrl)
+                                  .closest('tr')
+                                  .find('#hdnRowID')
+                                  .val();
+
+                              if (!ROWID || ROWID == 0) {
+                                  ROWID = 1;
+                              }
+                                var EntityID = localStorage.getItem('entityId');
+
+                                // var CurrentRequirementTransID = $('#hdnRequirementTransID').val();//$(ROWIDCtrl).attr('data-reqtransid');
+
+                              $.ajax({
+                                  type: "POST",
+                                  url: "@Url.Action("DeleteMultiAttributeRow", "PendingRequirements")",
+                                  headers: {
+                                      "RequestVerificationToken": $('input[name="__RequestVerificationToken"]').val()
+                                  },
+                                  data: {
+                                        rowID: parseInt(ROWID),
+                                        EntityID:parseInt(EntityID),
+                                        isDummyRefrence:parseInt($("#hdnIsdummyrefrence").val()),
+                                        intReqTransID:CurrentRequirementTransID
+                                         },
+                                  beforeSend: function () {
+                                      $("#pageLoad").show();
+                                  },
+                                  success: function (response) {
+                                      if(response=="Success")
+                                      {
+                                      const row = $(ROWIDCtrl).closest('tr');
+                                      row.remove();
+                                          $('#alertpopupsuccess').modal('show');
+                                          $("#alertpopupbodysuccess").empty();
+                                          $("#alertpopupbodysuccess").append("Row deleted successfully.");
+
+                                      }
+                                  },
+                                  complete: function () {
+                                      $("#pageLoad").hide();
+                                  },
+                                  error: function () {
+                                      $("#pageLoad").hide();
+                                  }
+                              });
+                          });
+                          }
+                      }
+        function ShowPartyDetails(thisctrl, rowNo, uniqueId = 0,sectionNo, ISAddNewParty = false) {
+
+                    partyClickRowNo = $(thisctrl).parentsUntil('tbody');
+                    var SectionID = $('#hdnSectionNo').val();
+                    var uniqueID = '';
+                    var RequirementTransID = $(thisctrl).attr('data-Reqtransid');
+                    sessionStorage.setItem("RequirementTransID",RequirementTransID)
+                    var intCaseID = localStorage.getItem('intCaseID');
+                    uniqueID = $(partyClickRowNo).find('#strUpdatedvalue1-0').val();
+
+                    if (uniqueID === undefined && uniqueId !== 0) {
+                        uniqueID = uniqueId;
+                    }
+
+                    startLoader();
+
+                    $('#hdnShowPartyDetails').val('1');
+
+                    if (rowNo == undefined) {
+                        rowNo = 0;
+                    }
+
+                   if($('#hdnIsdummyrefrence').val()=="1"){
+                       rowNo=0;
+                   }
+
+                    $.ajax({
+                        type: "Post",
+                        url: "@Url.Action("ShowDetailsByRow", "PendingRequirements")",
+                        headers: { "RequestVerificationToken": $('input[name="__RequestVerificationToken"]').val() },
+                        data: {
+                            intCaseID: parseInt(intCaseID),
+                            vcrUniqueID: uniqueID,
+                            intSectionID: SectionID,
+                            isAddNewParty: ISAddNewParty,
+                            RowNo: parseInt(0),
+                            intAutomationRowNum: 0,
+                            intRequirementTransID: RequirementTransID
+
+                        },
+                        async: false,
+                        success: function (response) {
+                            //console.log(response);
+                             if (response != null && response.trim() !== '') {
+                                    // ✅ CRITICAL: Destroy existing modal instance if it exists
+                if ($('#detailsModal').data('bs.modal')) {
+                    $('#detailsModal').modal('dispose');
+                }
+                    // ✅ Clear and insert content
+                    // $('#detailsModal').empty();
+                   $('#detailsModal .modal-content').html(response);
+
+                    // ✅ Wait for DOM to be ready before initializing
+                    setTimeout(function() {
+                        // Re-initialize all form controls
+                          if ( $('#detailsModal').hasClass('selectpicker')) {
+            $('#detailsModal').selectpicker('refresh');
+        }
+
+
+                        $('#detailsModal').find('.input-datepicker').datepicker({
+                            format: "dd M yyyy",
+                            todayHighlight: true,
+                            autoclose: true
+                        });
+                        $('#detailsModal').find('[data-toggle="popover"]').popover();
+
+                        // Reset form values to ensure they're empty
+                        $('#detailsModal').find('input[type="text"]').val('');
+                        $('#detailsModal').find('textarea').val('');
+                        $('#detailsModal').find('select').val('').trigger('change');
+
+                        sessionStorage.setItem("NewRowAdded", "True");
+
+
+        $('#detailsModal').modal({
+            backdrop: 'static',
+            keyboard: false
+        });
+
+        $('#detailsModal').modal('show');
+
+                        stopLoader();
+
+                        // Check entity status
+                        if ($('#hdnEntityStatus').val() == 3) {
+                            $('#btnSaveDetails').hide();
+                        } else {
+                            $('#btnSaveDetails').show();
+                        }
+
+                        // Trigger change events
+                        $('#detailsModal').find('select').trigger("change");
+
+                    }, 500); // Wait 100ms for DOM to settle
+                } else {
+                    stopLoader();
+                    console.error("Empty response received from server");
+                    alert("Failed to load party details. Please try again.");
+                }
+            },
+                       error: function (error) {
+                         stopLoader();
+
+                       }
+        });
+                }
+
+               function startLoader() {
+                    // loaderCount++;
+                    $('#pageLoad').show();
+                }
+
+                function stopLoader() {
+                    // loaderCount--;
+                    // setTimeout(() => {
+                    //     if (loaderCount <= 0) {
+                    $('#pageLoad').fadeOut();
+                    $("body").removeClass("overflow-hidden");
+                    //     }
+                    // },500)
+                }
+
+                $("#btnSaveDetails").on('click', function (e) {
+
+                    var AutomationRowNumer = $(this).attr("data-AutomationRowNumer");
+                    var NewRow =sessionStorage.getItem("NewRowAdded")
+                    var CurrentRowno=obj
+                    SavePartyDetailsPopupData(this,AutomationRowNumer,NewRow);
+                });
+
+                function SavePartyDetailsPopupData(obj,anyValue,NewRow) {
+                  //debugger;
+                    var SaveCaptureData = [];
+
+                    var ismultiple = $('#hdnIsMultiple').val();
+                    isAddNewClicked = false;
+                        $('#detailsModal').find('.clsRow').each(function () {
+
+                    var $row = $(this);
+                   var updatedValue = $row.find("[name='strUpdatedvalue']").val();
+
+                    var objDatacaptureData;
+                    var AttributeID = parseInt($row.find("[name='intAttributeID']").val());
+                    var requirementTransID =parseInt(sessionStorage.getItem("RequirementTransID"))
+                     var sectionid=parseInt($('#hdnSectionNo').val())
+                    var RowID='';
+                     var rowno= sessionStorage.getItem("PartyOpenRow");
+                    if(rowno != undefined &&  rowno!=""){
+                          RowID = rowno
+                     }
+                     else{                    
+                     RowID=$('#tblParty_'+sectionid+'_'+requirementTransID+'>tbody>tr').length +1 ;
+                     }
+
+
+                          objDatacaptureData = {
+                          intCasePendingRequirementID:requirementTransID,
+                          intAttributeID: AttributeID,
+                          OutreachValue: updatedValue,
+                           SectionID: parseInt($('#hdnSectionNo').val()),
+                            RowID:RowID ,
+                           RequirementTransId: parseInt(requirementTransID),
+                          NextAction: "Save",
+                           IsMultiple: ismultiple,
+                          intActionStatus: parseInt(2)
+                      };
+
+
+
+                        SaveCaptureData.push(objDatacaptureData);
+
+
+                });
+
+                     var isValidated=true;
+
+                    // // ----------- VALIDATIONS START HERE -----------
+                    var partyType = $("#detailsModal").find("#strUpdatedvalue-164").val();
+                    // 1. Party Type mandatory
+                    if (partyType != '4402' && partyType != '4403') {
+                        $('#alertpopuperror').modal('show');
+                        $('#alertpopupbodyerror').empty();
+                        $('#alertpopupbodyerror').append("Please select Party Type.!");
+
+                        $("#detailsModal").find("#strUpdatedvalue-164").addClass('is-invalid').focus();
+                               isValidated=false;
+                        return false;
+                    }
+
+                    // 2. Party Type is Entity → Legal Name mandatory
+                    //Added Validations as per requirement 3297
+                    const $modal = $("#detailsModal");
+                    if (partyType === '4402') {
+                        const $legalName = $modal.find("#strUpdatedvalue-256");
+                        const $registeredAddLine1 = $modal.find("#strUpdatedvalue-261");
+                        const $registeredCountry = $modal.find("#strUpdatedvalue-268");
+                        const $countryOfIncorp = $modal.find("#strUpdatedvalue-278");
+                        const $dateOfIncorp = $modal.find("#strUpdatedvalue-701");
+                        const fields111 = [
+                            { $el: $legalName, msg: 'Please enter the Legal Name.' },
+                            { $el: $registeredAddLine1, msg: 'Please enter the Registered Address - Address 1.' },
+                            { $el: $registeredCountry, msg: 'Please select a valid Registered Address - Country.' },
+                            { $el: $dateOfIncorp, msg: 'Please select a valid Date of Incorporation.' },
+                            { $el: $countryOfIncorp, msg: 'Please select a valid Country of Incorporation.' }
+                        ];
+
+                        // Skip validation for attributes which are not present on page
+                        const existingFields = fields111.filter(f => {
+                            const exists = f.$el && f.$el.length > 0;
+                            return exists;
+                        });
+                        existingFields.forEach(({ $el }) => $el.removeClass('is-invalid'));
+                        const invalids11 = [];
+                        for (const f of existingFields) {
+                            const value = (f.$el.val() || '').trim();
+                            if (!value) {
+                                f.$el.addClass('is-invalid');
+                                invalids11.push(f);
+                            }
+                        }
+                        if (invalids11.length > 0) {
+                            const first = invalids11[0];
+                         $('#alertpopuperror').modal('show');
+                        $('#alertpopupbodyerror').empty();
+                        $('#alertpopupbodyerror').append("Please address all the highlighted mandatory field.");
+                            first.$el.focus();
+                                     isValidated=false;
+                            return false;
+                        }
+                    }
+                    // 3. Party Type is Individual → First Name mandatory
+                    if (partyType === '4403') {
+                        const $firstName = $modal.find("#strUpdatedvalue-258");
+                        const $lastName = $modal.find("#strUpdatedvalue-260");
+                        const $resAdd1 = $modal.find("#strUpdatedvalue-269");
+                        const $resCountry = $modal.find("#strUpdatedvalue-276");
+                        const $dateOfbirth = $modal.find("#strUpdatedvalue-277");
+                        const $nationalityCountey = $modal.find("#strUpdatedvalue-286");
+                        const fields112 = [
+                            { $el: $firstName, msg: 'Please enter the first name.' },
+                            { $el: $lastName, msg: 'Please enter the last name.' },
+                            { $el: $resAdd1, msg: 'Please enter the Residential Address Line 1.' },
+                            { $el: $resCountry, msg: 'Please select a valid Residential Address - Country.' },
+                            { $el: $dateOfbirth, msg: 'Please select the Date Of Birth.' },
+                            { $el: $nationalityCountey, msg: 'Please select a valid Country of Nationality.' },
+                        ];
+                        // Skip validation for attributes which are not present on page
+                        const existingFields11 = fields112.filter(f => {
+                            const exists = f.$el && f.$el.length > 0;
+                            return exists;
+                        });
+
+                        existingFields11.forEach(({ $el }) => $el.removeClass('is-invalid'));
+                        const invalids12 = [];
+                        for (const f of existingFields11) {
+                            const value = (f.$el.val() || '').trim();
+                            if (!value) {
+                                f.$el.addClass('is-invalid');
+                                invalids12.push(f);
+                            }
+                        }
+                        if (invalids12.length > 0) {
+                            const first = invalids12[0];
+                            //  callErrorMSG(first.msg);
+                         $('#alertpopuperror').modal('show');
+                        $('#alertpopupbodyerror').empty();
+                        $('#alertpopupbodyerror').append("Please address all the highlighted mandatory field.");
+                            first.$el.focus();
+                                     isValidated=false;
+                            return false;
+                        }
+                    }
+
+                    // ----------- VALIDATIONS END HERE -----------
+                 if(  isValidated=true){
+                        SaveSubmitDetails(0, '','',0);
+                     var RowID= sessionStorage.getItem("PartyOpenRow");
+                      
+                             var EntityID = localStorage.getItem('entityId');
+                              $.ajax({
+                                  type: "POST",
+                                  url: "@Url.Action("SavePartyPopupData", "PendingRequirements")",
+                                  headers: {
+                                      "RequestVerificationToken": $('input[name="__RequestVerificationToken"]').val()
+                                  },
+                                  data: {
+
+                                        EntityID:parseInt(EntityID),
+                                        objsave:SaveCaptureData,
+                                        intRowNo:RowID,
+                                        IsDummyReference:parseInt($("#hdnIsdummyrefrence").val())
+
+                                         },
+                                  beforeSend: function () {
+                                      $("#pageLoad").show();
+                                  },
+          success: function (response) {
+                            if (response == 'Success') {
+                                //
+                                $('#alertpopupsuccess').modal('show');
+                                $("#alertpopupbodysuccess").empty();
+                                $("#alertpopupbodysuccess").append("Data Saved Successfully ");
+                                $('#detailsModal .modal-content').html('');
+                                sessionStorage.setItem("PartyOpenRow","")
+                                $('#detailsModal').modal('hide');
+                                $('.modal-backdrop.fade.show').remove();
+                                $('body').removeClass('modal-open');
+                                  window.location.reload();
+
+                            }
+                            else {
+                                $('#alertpopuperror').modal('show');
+                                $('#alertpopupbodyerror').empty();
+                                $('#alertpopupbodyerror').append(response);
+                                return false;
+                            }
+                        },
+                        function(error) {
+                            // LogAjaxErrorJS(error.statusText, 'DynamicDatacapture.js', 'SavePartyPopupData');
+                        },
+                    });
+                    }
+                }
+    </script>
+    <script>
+        var bitReadOnly = ('@ViewBag.bitReadOnly' == 'True');
+        var fnDropdownChngList = [];
+          var formData1 = new FormData();
+            var filenottobeinserted = [];
+             var filetobedeleteddb = [];
+        ///console.log("bitReadOnly:", bitReadOnly);
+        function RemoveItemFromDropDown(deletedParty) {
+            $('select.associateParties').each(function () {
+                $(this).children('option').each(function () {
+                    if ($(this).text() == deletedParty) {
+                        $(this).remove();
+                    }
+                });
+            });
+        }
+
+        $('#txtSearchParty').on('keyup', function () {
+
+                search(this);
+
+        });
+           $('#txtSearchAlternateName').on('keyup', function () {
+
+                search(this);
+
+        });
+
+        function search(obj) {
+
+            var input = $(obj).val().toLowerCase();
+
+            $('.tblParty tbody tr').each(function () {
+
+                var foundRecord = false;
+
+                $(this).find('td').each(function () {
+
+                    var UpdatedValue = "";
+                    var field = $(this).find("[name='strOutreachvalue']");
+
+                    if (field.length) {
+
+                        if (field.is('select')) {
+
+                            // selected text
+                            UpdatedValue = field.find("option:selected").text();
+
+                            // multiselect support
+                            var multi = $(this).find(".multiselect-selected-text");
+                            if (multi.length) {
+                                UpdatedValue = multi.parent().attr("title") || UpdatedValue;
+                            }
+
+                        }
+                        else if (field.is('input')) {
+                            UpdatedValue = field.val();
+                        }
+
+                        if (UpdatedValue && UpdatedValue.toLowerCase().indexOf(input) !== -1) {
+                            foundRecord = true;
+                            return false; // break td loop
+                        }
+                    }
+
+                });
+
+                $(this).toggle(foundRecord);
+
+            });
+        }
+
+        function searchReadOnly() {
+            var input = $("#txtSearch").val().toLowerCase();
+            $('#tblParty tbody tr').each(function () {
+                var foundRecord = false;
+                $(this).find("td").each(function () {
+                    var UpdatedValue;
+                    var selectedId = $(this).find(".view_mode").text();
+                    if (selectedId.trim().toLowerCase().indexOf(input) != -1) {
+                        foundRecord = true;
+                    }
+                });
+
+                if (!foundRecord)
+                    $(this).css("display", "none");
+                else
+                    $(this).css("display", "table-row");
+            });
+        }
+
+         $(document).on("click", ".cls_ShowPartyDetails", function (e) {
+            var intRowNo = $(this).data("val");
+             var requirementtransid = $(this)
+                                .closest("tr")
+                                .find("input[name='hdnRequirementTransID']")
+                                .val();
+           sessionStorage.setItem("PartyOpenRow",intRowNo)
+             ViewPartyDetails(this, intRowNo,requirementtransid );
+        });
+
+
+        function ViewPartyDetails(thisctrl,intRowNo,requirementtransid){
+            // debugger;
+             var  partyClickRowNo = $(thisctrl).parentsUntil('tbody');
+                    var SectionID = $('#hdnSectionNo').val();
+                    var uniqueID = '';
+
+                    sessionStorage.setItem("RequirementTransID",requirementtransid)
+                    var intCaseID = localStorage.getItem('intCaseID');
+                    uniqueID = $(partyClickRowNo).find('#strOutreachvalue-0').val();
+
+
+            $.ajax({
+                        type: "Post",
+                        url: "@Url.Action("ShowDetailsByRow", "PendingRequirements")",
+                        headers: { "RequestVerificationToken": $('input[name="__RequestVerificationToken"]').val() },
+                        data: {
+                            intCaseID: parseInt(intCaseID),
+                            vcrUniqueID: uniqueID,
+                            intSectionID: SectionID,
+                            isAddNewParty: false,
+                            RowNo: parseInt(intRowNo),
+                            intAutomationRowNum: 0,
+                            intRequirementTransID: requirementtransid
+
+                        },
+                        async: false,
+                        success: function (response) {
+                           // console.log(response);
+                            if (response != null) {
+                                // $('#detailsModal').empty();
+                                // $('#detailsModal').html(response);
+                                $('#detailsModal .modal-content').html(response);
+
+                                 // 🔹 check if clicked row has div-disabled
+        var isDisabledRow = $(thisctrl).closest('.card-row').hasClass('div-disabled');
+
+        if (isDisabledRow) {
+            // hide save button if row is disabled
+            $('#detailsModal').find('#btnSaveDetails').hide();
+
+            // optionally disable all inputs inside modal
+            $('#detailsModal').find('input, select, textarea').prop('disabled', true);
+        }
+
+                                $('#detailsModal').modal('show');
+                                 if($('#hdnEntityStatus').val()==3)
+                                   {
+                               $('#btnSaveDetails').hide();
+                               $('#detailsModal').find('.form-group').addClass('disabled')
+
+                                   }
+                                $('#detailsModal select').trigger("change", function () { }); //===== Code added bcoz to fire all dropdown change event
+
+
+                                stopLoader();
+                            }
+                        },
+                        error: function () {
+                            stopLoader();
+
+                        },
+                    });
+
+        }
+
+        function SaveSubmitDetails(val, inputType, ReqId ,CallingFromAttachment ) {
+
+                 var isvalidate=true;
+                 var Action = '';
+                 //var signedby = '';
+                 //var signeddate = '';
+                 if (val == 0 || val == 2) {
+                     Action = 'Save';
+                 }
+                 else if (val == 1) {
+                     Action = 'Submit';
+                     //signedby = '';// $("#txtsignedby").val();
+                     //signeddate = ''; //$("#SignedDate").datepicker({ dateFormat: 'yyyy-mm-dd' }).val();
+                 }
+
+                 var intCaseID = $("#SpintCaseID").text();
+                 var EntityID = localStorage.getItem('entityId');
+
+                 var pendingreqid = [];
+                 $.each($("div[class='card cardrow']"), function () {
+                     pendingreqid.push($(this).attr('data-reqid'));
+                 });
+
+                 var details = [];
+
+                     //// Comments code
+                     for (var i = 0; i < pendingreqid.length; i++) {
+
+                         var re = /^[\<>]+$/i;
+                         var records = [];
+                         var comment = $("#Extcomments_" + pendingreqid[i]).val().trim().replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+
+                         var input = $("#Extcomments_" + pendingreqid[i]).val().replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+                         //alert($.trim(input)+'-'+input.length);
+                         if ($.trim(input) == '' && input.length > 0) {
+                             $('#alertpopuperror').modal('show');
+                             $('#alertpopupbodyerror').empty();
+                             $('#alertpopupbodyerror').append("Please enter valid comment!");
+                             setTimeout(function () {
+                                 // call Errorok
+                                 $('#Errorok').click();
+                             }, 3000);
+                             return false;
+                         }
+                         if (comment.length > 2000) {
+                             intTextLimitExceeded = 1;
+                             $("#pageLoad").fadeOut();
+                             $('#alertpopuperror').modal('show');
+                             $('#alertpopupbodyerror').empty();
+                             $('#alertpopupbodyerror').append("Maximum 2000 characters are allowed for comments per requirement!");
+                             setTimeout(function () {
+                                 // call Errorok
+                                 $('#Errorok').click();
+                             }, 3000);
+                             return false;
+                         }
+                         //else if (re.test(comment)) {
+                         //    intTextLimitExceeded = 1;
+                         //    $("#pageLoad").fadeOut();
+                         //    $('#alertpopuperror').modal('show');
+                         //    $('#alertpopupbodyerror').empty();
+                         //    $('#alertpopupbodyerror').append("Invalid input!");
+                         //    setTimeout(function () {
+                         //        // call Errorok
+                         //        $('#Errorok').click();
+                         //    }, 3000);
+                         //    return false;
+                         //}
+                         else { intTextLimitExceeded = 0;}
+                         records.push({
+                             requirementid: pendingreqid[i],
+                             externalcomments: $("#Extcomments_" + pendingreqid[i]).val().replaceAll("<", "&lt;").replaceAll(">", "&gt;")
+                         });
+
+                         details.push({
+                             Records: records
+                         });
+                     }
+
+                       SaveCaptureData = [];
+                     if($('#hdnwithAttributeRequest').val()==1){
+                          SaveCaptureData=  getClientOutreachData(Action)
+
+                     }
+
+
+
+                 formData1.append("details", JSON.stringify(details));
+                 formData1.append("intCaseID", intCaseID);
+                 formData1.append("action", Action);
+                 formData1.append("EntityID", EntityID);
+                 formData1.append("filenottobeinserted", JSON.stringify(filenottobeinserted));
+                 formData1.append("filetobedeleteddb", JSON.stringify(filetobedeleteddb));
+                 formData1.append("SaveCaptureData", JSON.stringify(SaveCaptureData));
+
+                 formData1.append("IsDummyRefrence",$("#hdnIsdummyrefrence").val());
+
+
+
+                 $.ajax({
+                     type: "POST",
+                     headers: antiForgeryHeaderToken, //VAPT CSRF issue fixation
+                     url: '@Url.Action("SaveSubmitPendingRequirement", "PendingRequirements")',
+                     headers: { "RequestVerificationToken": $('input[name="__RequestVerificationToken"]').val() },
+                     data: formData1,
+                     processData: false,
+                     contentType: false,
+                     async:false,
+                     beforeSend: function () {
+                         $("#pageLoad").show();
+                     },
+                     success: function (data) {
+
+                         if(CallingFromAttachment==false)
+                         {
+                         if (data == "Success" ) {
+                             if (val == 0 ) {
+                                 $('#alertpopupsuccess').modal('show');
+                                 $("#alertpopupbodysuccess").empty();
+                                 $("#alertpopupbodysuccess").append("Data saved successfully.");
+                                 setTimeout(function () {
+                                     // call Successok
+                                   //  $('#Successok').click(); //there is no need to reload the  page after save
+                                      $('#alertpopupsuccess').modal('hide');
+                                       SaveCaptureData = [];
+                                 }, 3000);
+                                 //window.location.reload();
+
+                             }
+                         }
+                         else {
+                             //File format not supported!
+                             $('#alertpopuperror').modal('show');
+                             $('#alertpopupbodyerror').empty();
+                             $('#alertpopupbodyerror').append(data);
+
+                             setTimeout(function () {
+                                 // call Errorok
+                                 $('#Errorok').click();
+                             }, 3000);
+
+                         }
+
+                         }
+                         //else{
+                         //       if (data == "Success" ) {
+                         //     if (val == 0 ) {
+                         //         $('#alertpopupsuccess').modal('show');
+                         //         $("#alertpopupbodysuccess").empty();
+                         //         $("#alertpopupbodysuccess").append("Data saved successfully.");
+                         //         setTimeout(function () {
+                         //             // call Successok
+                         //             $('#Successok').click();
+                         //               SaveCaptureData = [];
+                         //         }, 3000);
+                         //         //window.location.reload();
+
+                         //     }
+                         // }
+                         // }
+                         formData1.delete('filenottobeinserted');
+                         formData1.delete('filetobedeleteddb');
+                         formData1.delete('details');
+                         formData1.delete('action');
+                         formData1.delete('intCaseID');
+                         formData1.delete('RequirementID');
+                        // formData1.delete('signeddate');
+                         //formData1.delete('signedby');
+                         formData1.delete('EntityID');
+                         formData1.delete('SaveCaptureData');
+                          formData1.delete('IsDummyRefrence');
+                         var entries = formData1.entries();
+                         for (var pair of entries) {
+                             for (var i = 0; i < pair.length; i++) {
+                                 formData1.delete(pair[i]);
+                             }
+                         }
+
+
+                     },
+                     error: function (e) {
+                         var entries = formData1.entries();
+                         for (var pair of entries) {
+                             formData1.delete(pair[0]);
+                         }
+                     },
+                     async: false
+                 });
+                 $("#pageLoad").fadeOut();
+
+
+             }
+    </script>
+
+
+}
+
+

@@ -1,0 +1,469 @@
+﻿@using CmOutReachPortal.Domain.Models
+@model List<CmOutReachPortal.Domain.Models.AttributeControls>
+
+@{
+    var masterValues = ViewData["MasterValues"] as List<MasterValues>;
+    var CaseRequirementTransID = ViewData["CaseRequirementTransID"];
+}
+<style>
+    .adminPortal table.paddingbottom-0 td {
+        padding-bottom: 0rem !important;
+    }
+
+    .disabled_CSS {
+        background: #CCC !important;
+        color: black !important;
+        border: 1px solid #666 !important;
+    }
+    /*.disabledDatepicker {
+                    background: #e9ecef !important;
+                    color: black !important;
+                    border: 1px solid #ced4da !important;
+                }*/
+    /* Wrapper */
+ 
+
+
+</style>
+@{
+    var addInput = "";
+    var isAllcontrolReadOnly = 0;
+    var bitReadOnly = ViewBag.bitReadOnly;
+    var isScreeningParallel = 0;/* Convert.ToBoolean(Session["bitScreeningParallel"]); */
+    var chkScreeningAttribute = false;
+    var addDatepickerInput = "";
+
+    // if (bitReadOnly == true ||
+    //  (Session["FunctionID"] != null
+    //  && (Convert.ToInt32(Session["FunctionID"]) == 4
+    //  || Convert.ToInt32(Session["FunctionID"]) == 5
+    //  || Convert.ToInt32(Session["FunctionID"]) == 8
+    //  || Convert.ToInt32(Session["FunctionID"]) == 9
+    //  || Convert.ToInt32(Session["FunctionID"]) == 10
+    //  || Convert.ToInt32(Session["FunctionID"]) == 11))
+    //  )
+    // {
+    addInput = "";
+    //addDatepickerInput = "disabled disabledDatepicker";
+    addDatepickerInput = "";
+    isAllcontrolReadOnly = 0;
+    chkScreeningAttribute = true;
+    // }
+
+    <table class="table table-fixed paddingbottom-4 custom_table mb-0 table-borderless w-100" id="">
+        <thead>
+            <tr>
+                <th width="18%" scope="col" class="">Attribute</th>
+                <th width="30%" scope="col" class="">Due Diligence Value</th>
+                <th width="30%" scope="col" class="">Client Value</th>
+                <th width="" scope="col" class="">&nbsp;</th>
+            </tr>
+        </thead>
+        <tbody class="">
+            @{
+                //Get all Labels of individual Header
+                var ChildDataLabel = Model.Where(x => x.VcrFieldCaption == x.StrControlGroupName).ToList();
+            }
+            @for (int i = 0; i < ChildDataLabel.Count; i++)
+            {
+                <tr>
+                    <td class="tdLabel " data-label="">
+                        <label for="" class="m-0 Bold">@ChildDataLabel[i].StrControlGroupName</label>
+                    </td>
+                    @{
+                        //Get present value & updated value of individual labels   <div class="view_mode">  @ChildDataValue[j].strPresentValue </div>
+                        var ChildDataValue = Model.Where(x => x.VcrFieldCaption != x.StrControlGroupName && x.StrControlGroupName == @ChildDataLabel[i].StrControlGroupName).OrderBy(p => p.VcrFieldCaption).ToList();
+                    }
+                    @for (int j = 0; j < ChildDataValue.Count; j++)
+                    {
+                        if (ChildDataValue[j].VcrFieldCaption.ToLower() == "present value")
+                        {
+                            <td class="tdLabel" data-label="">
+                                <div class="form-group mb-0 mr-4">
+
+                                    <div class="form-control form-control-sm font-12  disabled_CSS">
+
+                                        @ChildDataValue[j].strPresentValue
+
+                                    </div>
+                                </div>
+                            </td>
+                        }
+
+                        else if (ChildDataValue[j].VcrFieldCaption.ToLower() == "updated value")
+                        {
+                            if (isAllcontrolReadOnly == 1)
+                            {
+                                <td class="tdLabel" data-label="">
+                                    <div class="form-group mb-0 mr-4">
+                                        <div class="view_mode">
+
+                                            @ChildDataValue[j].strUpdatedValue
+
+                                        </div>
+                                    </div>
+                                </td>
+
+                            }
+                            else
+                            {
+                                var onBlur = ChildDataValue[j].vcrControlJavascriptText;
+                                var onChange = ChildDataValue[j].vcrControlJavascriptText;
+                                if (!chkScreeningAttribute)
+                                {
+                                    addInput = ChildDataValue[j].IsReadOnlyAttribute == true ? " disabled disabled_CSS" : "";
+                                    //addDatepickerInput = ChildDataValue[j].IsReadOnlyAttribute == true ? " disabled disabledDatepicker" : "";
+                                    addDatepickerInput = ChildDataValue[j].IsReadOnlyAttribute == true ? " disabled disabled_CSS" : "";
+                                }
+
+                                <td class="tdLabel" data-label="">
+                                    @*<div class="form-group mb-0 mr-4 table_multiselect d-flex align-items-center" style="width:251px">*@
+                                    <div class="form-group mb-0  table_multiselect align-items-center d-flex" style="width:100%">
+                                        @{
+                                            string idname = ChildDataValue[j].StrFieldName + '-' + ChildDataValue[j].intFieldID;
+                                            if (onChange != "")
+                                            {
+                                                //populating array for dropdown change
+                                                <script type="text/javascript">
+                                                    var obj = {};
+                                                    obj["key"] = "@idname";
+                                                    obj["value"] = "@onChange".replaceAll("&#39;","'");
+                                                    fnDropdownChngList.push(obj);
+                                                </script>
+                                            }
+                     
+                                            // if (onBlur != "")
+                                            // {
+
+                                            //     <script nonce="@Html.ScriptNonce()" type="text/javascript">
+                                            //         var obj = {};
+                                            //         obj["key"] = "@idname";
+                                            //         obj["value"] = "@onBlur".replaceAll("&#39;","'");
+                                            //         fnblurChngList.push(obj);
+                                            //     </script>
+                                            // }
+                                        }
+                                        @if (ChildDataValue[j].IntControlID == 1)
+                                        {
+                                            @Html.TextBox("vcrUpdatedValue", ChildDataValue[j].strUpdatedValue, new {
+                                            id = idname,
+                                        @data_Attr = ChildDataValue[j].intFieldID,
+                                        @class = "form-control form-control-sm font-12 cls_dynamic_blur" + addInput,
+                                        autocomplete = "off",
+                                        maxlength = 2000
+                                        })
+                                        ;
+                        <input type="hidden" value="@ChildDataValue[j].intCaseRequirementTransID" name="hdnRequirementTransID" />
+                        if (ChildDataValue[j].intFieldID == 412)
+                        {
+                            <a data-toggle="modal" id="btnIDV" class="removeRow text-generic idnv cls_ShowIDVDetails_PI ml-2" data-intCaseID="@Convert.ToInt32(ChildDataValue[j].intCaseID)">
+                                <img src="~/Resources/Images/questionnaire_Icon_new.svg" height="18" alt="" data-toggle="popover" data-content="View Identification & Verification" title="" data-original-title="">
+                            </a>
+                        }
+                    }
+                                        else if (ChildDataValue[j].IntControlID == 2)
+                    {
+                        <div class="dateCss w-100">
+                            @Html.TextBox("vcrUpdatedValue", ChildDataValue[j].strUpdatedValue, new { id = idname, @data_Attr = ChildDataValue[j].intFieldID, @class = "form-control form-control-sm font-12 bg-white input-datepicker cls_dynamic_blur" + addDatepickerInput, @placeholder = "Select Date", autocomplete = "off", maxlength = 2000 })
+                            <input type="hidden" value="@ChildDataValue[j].intCaseRequirementTransID" name="hdnRequirementTransID" />
+                            </div>
+                    }
+                    else if (ChildDataValue[j].IntControlID == 3)
+                    {
+
+                        var ddlItems = Model
+                        .Where(a => a.IntControlID == 3
+                        && a.intAttributeID == ChildDataValue[j].intAttributeID)
+                        .SelectMany(attr => masterValues
+                        .Where(mv => mv.ParentAttributeID == attr.intAttributeID))
+                        .Select(mv => new SelectListItem
+                        {
+                            Value = mv.ID.ToString(),
+                            Text = mv.Values,
+                            Selected = mv.ID.ToString() == ChildDataValue[j].strUpdatedValue
+                        })
+                        .ToList();
+
+                        @Html.DropDownList(
+                        "vcrUpdatedValue",
+                                        ddlItems,
+                                        "-Please select-",
+                                        new
+                                        {
+                                            id = idname,
+                                            Name = "vcrUpdatedValue",
+                                            data_Attr = ChildDataValue[j].intFieldID,
+                                            data_function = onChange,   // <-- Add this
+                                            @class = "form-control font-12 form-control-sm selectArrow pr-4 cls_dynamic_change" + addInput,
+                                            autocomplete = "off",
+                                            maxlength = 2000
+}
+                                        )
+                    <input type="hidden" value="@ChildDataValue[j].intCaseRequirementTransID" name="hdnRequirementTransID" />
+                    <script type="text/javascript">
+                        $(document).ready(function () {
+                            var a = '#' + '@ChildDataValue[j].StrFieldName' + '-' + '@ChildDataValue[j].intFieldID';
+                            $(a).trigger("change");
+                        });
+                    </script>
+
+                                        }
+                    else if (ChildDataValue[j].IntControlID == 4)
+                    {
+                        @Html.TextArea("vcrUpdatedValue", ChildDataValue[j].strUpdatedValue, new { id = idname, @data_Attr = ChildDataValue[j].intFieldID, @class = "form-control form-control-sm font-12 cls_dynamic_blur", Name = "vcrUpdatedValue", autocomplete = "off", maxlength = 2000 })
+                        <input type="hidden" value="@ChildDataValue[j].intCaseRequirementTransID" name="hdnRequirementTransID" />
+                    }
+                    else if (ChildDataValue[j].IntControlID == 5)
+                    {
+                        var tmpClass = "unique" + ChildDataValue[j].RowID;
+
+                        // Selected values (comma separated)
+                        var selectedValues = !string.IsNullOrEmpty(ChildDataValue[j].strUpdatedValue)
+                        ? ChildDataValue[j].strUpdatedValue.Split(',').Select(x => x.Trim()).ToArray()
+                        : new string[] { };
+
+                        // Build multiselect items SAME way as dropdown
+                        var multiItems = Model
+                        .Where(a => a.IntControlID == 5
+                        && a.intAttributeID == ChildDataValue[j].intAttributeID)
+                        .SelectMany(attr => masterValues
+                        .Where(mv => mv.ParentAttributeID == attr.intAttributeID))
+                        .Select(mv => new SelectListItem
+                        {
+                            Value = mv.ID.ToString(),
+                            Text = mv.Values,
+                            Selected = selectedValues.Contains(mv.ID.ToString())
+                        })
+                        .ToList();
+
+                        <div class="">
+                            <div class="form-group mb-0 ">
+                                <div class="ddr " style="max-width:343px">
+
+                                    @Html.ListBox(
+                                    "vcrUpdatedValue",
+                                                                multiItems,
+                                                                new
+                                                                {
+                                                                    id = idname,
+                                                                    Name = "vcrUpdatedValue",
+                                                                    @class = tmpClass + " form-control font-12 selectpicker MultiSelectDrp form-control-sm " + addInput,
+                                                                    multiple = "multiple",
+                                                                    data_Attr = ChildDataValue[j].intFieldID,
+                                                                    data_live_search = "true",
+                                                                    data_width = "100%",
+                                                                    data_actions_box = "true",
+                                                                    data_style = "bg-white Light form-control font-12 form-control-sm w-100",
+                                                                    data_size = "4"
+                                                                }
+                                                                )
+                                <input type="hidden" value="@ChildDataValue[j].intCaseRequirementTransID" name="hdnRequirementTransID" />
+                            </div>
+
+                            <script type="text/javascript">
+                                $('.selectpicker').selectpicker();
+
+                                $('.selectpicker').on('change', function () {
+                                    $($.fn.dataTable.tables(true)).DataTable().columns.adjust().responsive.recalc();
+                                    $($.fn.dataTable.tables(true)).DataTable().columns.adjust();
+
+
+                                });
+                            </script>
+                        </div>
+                    </div>
+
+                                        }
+                    else if (ChildDataValue[j].IntControlID == 6)
+                    {
+                        /* Handled code for control id 6 'check box', if checkbox is checked the value is 'Yes' else 'No'  */
+
+
+                        if (ChildDataValue[j].strUpdatedValue == "true")
+                        {
+                            <input type="hidden" name="vcrUpdatedValue" data-Attr=@ChildDataValue[j].intFieldID value="Yes" />
+                        }
+                        else
+                        {
+                            <input type="hidden" name="vcrUpdatedValue" data-Attr=@ChildDataValue[j].intFieldID value="No" />
+                        }
+
+
+                        string val = ChildDataValue[j].strUpdatedValue;
+                        bool value = ((val == "" || val == null || val == "false" || val == "No") ? false : true);
+
+                        @Html.CheckBoxFor(m => value, (object)new { id = idname, @class = "cls_ChkSingleValue cls_dynamic_blur", autocomplete = "off", maxlength = 2000 })
+                        ;
+                        <input type="hidden" value="@ChildDataValue[j].intCaseRequirementTransID" name="hdnRequirementTransID" />
+
+                    }
+                </div>
+                <input type="hidden" value="@ChildDataValue[j].bitMultiple" name="bitIsNotMultiple" />
+                
+            </td>
+                        }
+                        var ragcls = "";
+            <td class="pl-0">
+                <div class="infoDivIcon w-auto text-left">
+
+                    @if (ChildDataValue[j].RAG != null)
+                    {
+                        if (ChildDataValue[j].RAG == "Green")
+                        {
+                            ragcls = "Green";
+                        }
+                        else if (ChildDataValue[j].RAG == "Red")
+                        {
+                            ragcls = "Red";
+                        }
+                        else if (ChildDataValue[j].RAG == "Amber")
+                        {
+                            ragcls = "Amber";
+                        }
+                    }
+                    @if (Convert.ToBoolean(ChildDataValue[j].IsSourceConflict))
+                    {
+                        <a href="javascript:void(0);" data-toggle="modal" data-FieldName="@ChildDataValue[j].StrFieldName" data-AttributeID="@ChildDataValue[j].intFieldID" data-AttributeName="@ChildDataValue[j].StrControlGroupName" class="cls_OpenAttributeDetails" title="">
+                            @switch (ragcls)
+                            {
+                                case "Red":
+                                    <img src="~/Resources/Images/redInfoIcon.svg" height="14" alt="" data-toggle="popover" data-content="Source Conflict" data-placement="top">
+                                    break;
+                                case "Amber":
+
+                                    <img src="~/Resources/Images/orangeInfoIcon.svg" height="14" alt="" data-toggle="popover" data-content="Source Conflict" data-placement="top">
+                                    break;
+                                case "Green":
+
+                                    <img src="~/Resources/Images/successInfoIcon.svg" height="14" alt="" data-toggle="popover" data-content="Source Conflict" data-placement="top">
+                                    break;
+
+                            }
+                        </a>
+                    }
+                    @if (Convert.ToBoolean(ChildDataValue[j].IsAuditTrail))
+                    {
+                        <a class="ml-2 cls_OpenAttributeAuditTrailDetails" href="javascript:void(0);" data-toggle="modal" data-val1="@ChildDataValue[j].StrFieldName" data-val2="@ChildDataValue[j].intFieldID" data-val3="@ChildDataValue[j].StrControlGroupName" data-val4="@ChildDataValue[j].strUpdatedValue" data-target="#auditLogModal" title="">
+                            <img src="~/Resources/Images/viewAuditTrail.svg" alt="" data-toggle="popover" data-content="View Audit Trail" data-placement="top">
+                        </a>
+                    }
+                </div>
+                <script>
+                    /*================popover Start===========*/
+                    $('[data-toggle="popover"]').popover({
+                        trigger: 'hover'
+                    });
+                    /*================popover Start===========*/
+                </script>
+            </td>
+
+                        }
+                        }
+        </tr>
+                }
+    </tbody>
+</table>
+
+
+<div class="modal fade" id="AttributeValuFromMultiSourceModal" tabindex="-1" role="dialog" aria-labelledby="" aria-hidden="true">
+</div>
+
+    // <div class="modal fade" id="auditLogModal" tabindex="-1" role="dialog" aria-labelledby="" aria-hidden="true">
+    //     @Html.Partial("~/Views/Shared/_AttributeAuditDetailsPopup_PD.cshtml");
+    // </div>
+<!--	 	IDnVModal_PI Modal Start here-->
+<div class="modal modal_outer right_modal fade w_430" id="IDnVModal_PI" tabindex="-1" role="dialog" aria-labelledby="" data-backdrop="static">
+</div>
+<!--	 	IDnVModal_PI end here-->
+}
+<script type="text/javascript">
+    $(document).ready(function () {
+        let hideTimer = null;
+        initDatePicker();
+
+
+        $(document).on('mouseover', '.popover', function () {
+            clearTimeout(hideTimer);
+        });
+
+        $(document).on('mouseleave', '.popover', function () {
+            $('.screening-icon').popover('hide');
+        });
+    });
+
+    function initDatePicker() {
+        initializeDatePicker('.input-datepicker');
+        initializeDatePicker('#vcrUpdatedValue-142');
+        initializeDatePicker('#vcrUpdatedValue-386');
+        initializeDatePicker('#vcrUpdatedValue-390');
+
+        $(".dateCss input").click(function (e) {
+            $("body").addClass('openDatepicker');
+            e.stopPropagation();
+        });
+
+        $(document).on("click", function (event) {
+            if (!$(event.target).closest(".dateCss input").length) {
+                $("body").removeClass('openDatepicker');
+            }
+        });
+    }
+
+    function initializeDatePicker(selector) {
+        $(selector).datepicker({
+            autoclose: true,
+            clearBtn: true,
+            format: "dd-M-yyyy", // Specify desired format
+            todayHighlight: true,
+            endDate: '+0d' // Restrict future dates
+        }).on('changeDate', function () {
+            // Get the selected date in the correct format
+            let selectedDate = $(this).datepicker('getFormattedDate', 'dd-M-yyyy');
+
+            // Explicitly set the formatted value to the input
+            $(this).val(selectedDate);
+
+            $(this).datepicker('hide');
+            $("body").removeClass('openDatepicker');
+        }).on('hide', function () {
+            // Handle when datepicker is closed
+            let inputValue = $(this).val();
+
+            // If the input is not empty and doesn't match the format, reset it
+            if (inputValue && !/^\d{2}-[A-Za-z]{3}-\d{4}$/.test(inputValue)) {
+                let correctedDate = parseAndFormatDate(inputValue);
+                $(this).val(correctedDate || ''); // Set corrected date or clear the field if correction fails
+            }
+
+        });
+    }
+
+    // Function to parse and format a date into 'dd-M-yyyy'
+    function parseAndFormatDate(dateString) {
+        try {
+            let dateParts = dateString.split(/[\s-/]+/); // Split by space, hyphen, or slash
+            if (dateParts.length === 3) {
+                let day = dateParts[0].padStart(2, '0'); // Ensure 2-digit day
+                let month = dateParts[1];
+                let year = dateParts[2];
+
+                // Convert month to the correct format if it's numeric
+                if (/^\d+$/.test(month)) {
+                    const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+                    month = monthNames[parseInt(month, 10) - 1];
+                }
+
+                // Check if the date parts are valid
+                if (day && month && year && /^[A-Za-z]{3}$/.test(month) && /^\d{4}$/.test(year)) {
+                    return `${day}-${month}-${year}`;
+                }
+            }
+        } catch (error) {
+            console.error('Error parsing date:', error);
+        }
+        return null; // Return null if parsing or formatting fails
+    }
+
+</script>
+
+

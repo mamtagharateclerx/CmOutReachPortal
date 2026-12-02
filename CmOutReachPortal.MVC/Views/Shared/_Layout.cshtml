@@ -1,0 +1,374 @@
+﻿<!DOCTYPE html>
+
+@using Microsoft.AspNetCore.Http
+@inject Microsoft.Extensions.Options.IOptions<MyConfiguration> AppSettings
+<html lang="en">
+<head>
+    <title>Client Portal</title>
+    <!-- Required meta tags -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <link rel="icon" href=@Url.Content("~/images/favIcon.png") type="image/png" />
+    <!-- Bootstrap CSS -->
+
+    <link rel="stylesheet" href="~/css/bootstrap.min.css">
+    @*<link rel="stylesheet" href="~/css/bootstrap-select.css" />*@
+    <link rel="stylesheet" href="~/css/bootstrap-datepicker.css">
+    <link rel="stylesheet" href="~/css/font-awesome.css">
+    <!-- Animate JS  -->
+    <link rel="stylesheet" href="~/css/aos.css">
+    <!-- perfect-scrollbar Css -->
+    @*<link rel="stylesheet" href="~/css/dataTables.bootstrap4.min.css">
+        <link rel="stylesheet" href="https://cdn.datatables.net/select/1.3.1/css/select.bootstrap4.min.css">*@
+    <link rel="stylesheet" href="~/css/perfect-scrollbar.css">
+    <!-- Custom Css -->
+    <link rel="stylesheet" href="~/css/style.css">
+    <!-- Responsive Css -->
+    <link rel="stylesheet" href="~/css/responsive.css">
+
+    <!-- perfect-scrollbar Css -->
+    <link rel="stylesheet" href="~/css/jquery.mCustomScrollbar.min.css">
+    <script nonce="@Html.ScriptWithNonce()" src="~/js/jquery-3.7.0.min.js"></script>
+    <script nonce="@Html.ScriptWithNonce()" src="~/js/popper.min.js"></script>
+    <script nonce="@Html.ScriptWithNonce()" src="~/js/bootstrap.min.js"></script>
+    @*<script nonce="@Html.ScriptWithNonce()" src="~/js/bootstrap-select.min.js"></script>*@
+    <script nonce="@Html.ScriptWithNonce()" src="~/js/jquery.dataTables.min.js"></script>
+    @*<script nonce="@Html.ScriptWithNonce()" src="~/js/dataTables.bootstrap4.min.js"></script>
+        <script nonce="@Html.ScriptWithNonce()" src="~/js/dataTables.fixedColumns.min.js"></script>*@
+    <script nonce="@Html.ScriptWithNonce()" src="~/js/perfect-scrollbar.jquery.js"></script>
+
+
+    <script nonce="@Html.ScriptWithNonce()" src="js/jquery.mCustomScrollbar.min.js"></script>
+    <script nonce="@Html.ScriptWithNonce()" src="~/js/bootstrap-datepicker.min.js"></script>
+    <script nonce="@Html.ScriptWithNonce()" src="~/js/custom.js"></script>
+
+</head>
+<body class="overflow-x-hidden " style="padding-top: 50px;">
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-xl navbar-dark fixed-top bg-white p-0 shadow-sm" id="mainMenu">
+        <input type="hidden" id="hndusername" value="@ViewData["UserName"]" />
+        <input type="hidden" id="hnduserfullname" value="@ViewData["UserFullName"]" />
+        <input type="hidden" id="hdnuserid" value="@ViewData["UserId"]" />
+        <div class="container-fluid">
+            @if (@ViewData["UserName"] != null)
+            {
+                @*<a class="navbar-brand mr-3 line-height-normal p-0" href="#">
+                    <img src="images/Compliance_Manager_logo.png" height="40" alt="Logo">
+                </a>*@
+            @*     <a class="line-height-normal text-uppercase m-0 text-generic pl-4 font-18"> 
+                    <img src="@ViewData["LoginImage"]" alt="" style="@ViewData["LandingPageImagecss"]" />
+                </a> *@
+                <div class="col-sm-4 col-md-3 col-lg-2 mr-0 border-rightt w-250">
+            @*         <a class="navbar-brand mr-3 line-height-normal d-flex align-items-center" href="#">
+                        <img src="@ViewData["LoginImage"]" alt="" style="@ViewData["LandingPageImagecss"]"  height="36" width="auto" alt="Logo">
+                        </a> *@
+
+                    <a class="navbar-brand mr-3 line-height-normal d-flex align-items-center" href="#">
+                        <img src="@ViewData["ClientLogo"]" alt="" style="@ViewData["LandingPageImagecss"]" height="36" width="auto" alt="Logo">
+                    </a>
+                    @*<a class="navbar-brand mr-3 line-height-normal d-flex align-items-center" href="#">
+                        <img src="~/images/baird_logo.svg" alt="" style="@ViewData["LandingPageImagecss"]" height="36" width="auto" alt="Logo">
+                    </a>*@
+                </div>
+
+            }
+           @*  <ul class="navbar-nav ml-auto menuHover flex-row">
+                <li class="nav-item dropdown">
+                    <a class="nav-linkk p-1  d-flex align-items-center" data-toggle="dropdown" href="#" role="button" aria-haspopup="true" aria-expanded="false">
+                        <span class="mr-2 d-inline-block text-right font-12">
+                            @if (@ViewData["UserName"] != null)
+                            {
+                                @ViewData["UserName"].ToString()
+                            }
+                        </span> <img src="images/userIcon.svg" height="28" alt="User">
+                    </a>
+                    <div class="dropdown-menu dropdown-menu-right  border-0 font-14">
+                        <a class="dropdown-item" href="@Url.Action("SaveNewPassword", "Login", new { intDisableHeader = 1 })" id="ChgPassword">Change Password</a>
+                        <a class="dropdown-item" id="Logout1" href="@Url.Action("LogoutUser", "Login")" onclick="Logout();">Logout</a>
+                    </div>
+                </li>
+                <li class="border-left ml-3 pl-3">
+                    <a href="" class="text-generic"><i class="fa fa-question-circle font-35" aria-hidden="true"></i></a>
+                </li>
+ 
+            </ul>
+ *@
+            <ul id="navCaseClient" class="navbar-nav ml-auto menuHover rightNav d-flex align-items-center flex-row col-auto pr-xl-0">
+               @*  <li class="border-right mr-3 pr-3 text-muted d-flex align-items-center">
+                    <img src=@Url.Content("~/images/icon_timer.svg") alt="Time" class="mr-2">
+                    <span id="ms_timer"></span>
+                </li> *@
+                <li class="border-right mr-3 pr-3 d-flex align-items-center"> <a href="" class="text-generic"><img src=@Url.Content("~/images/infoGreen.svg") height="24" width="auto" alt="help"></a> </li>
+              
+
+                <li class="nav-item dropdown d-flex align-items-center">
+                    <a class="nav-linkk p-1 d-flex align-items-center" data-toggle="dropdown" href="#" role="button" aria-haspopup="true" aria-expanded="false">
+                        <span class="mr-2 d-inline-block text-right font-12 userNameText">
+                            @if (@ViewData["UserName"] != null)
+                            {
+                                @ViewData["UserName"].ToString()
+                            }
+                        </span>  <img src=@Url.Content("~/images/icon_user.svg") height="26" alt="User">
+                    </a>
+                    <div class="dropdown-menu dropdown-menu-right  border-0 font-14">
+                        <a class="dropdown-item" href="@Url.Action("SaveNewPassword", "Login", new { intDisableHeader = 1 })" id="ChgPassword">Change Password</a>
+                        <a class="dropdown-item" id="Logout1" href="@Url.Action("LogoutUser", "Login")" onclick="Logout();">Logout</a>
+                    </div>
+                </li>
+            </ul>
+
+        </div>
+    </nav>
+    <!-- Navigation -->
+
+    <div id="pageLoad" class="pageLoad"> <span class="Iconload"> </span> </div>
+    @RenderBody()
+
+    <div aria-live="polite" aria-atomic="true" id="LayoutErrorMsg" class="justify-content-center align-items-center toastCenter" style="display:none;">
+
+        <div class="toast  rounded-0 toastAlert " role="alert" aria-live="assertive" aria-atomic="true" data-autohide="false">
+
+            <div class="toast-body p-4">
+                <span class="fa  fa-warning fa-2x mr-2"></span>
+                <span id="LayoutErMsg"></span>
+                <button type="button" class="ml-2 mt-n1 close" data-dismiss="toast" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Modal body -->
+@*     <div class="modal fade" id="SessionWarning" data-backdrop="static" data-keyboard="false">
+        <div class="modal-dialog modal-dialog-centered modal-md">
+            <div class="modal-content border-0 rounded-0 shadow">
+
+                <!-- Modal Header -->
+                <div class="modal-header text-generic  align-items-center py-3 px-4 rounded-0">
+                    <h5 class="mb-0 font-16 Bold text-uppercase">Confirm</h5>
+                </div>
+
+                <!-- Modal body -->
+                <div class="modal-body px-4 whiteOption font-14">
+                    <p class="mb-2 Semibold">Your session is about to expire. You will be automatically signed out in</p>
+                    <h2 style="margin-top: 0">
+                        <span id="logout-counter-span" class="Bold">0@(AppSettings.Value.SessionExpireNotificationMinutes):00</span>
+                    </h2>
+                    <p>
+                        To continue your session, select <strong class="Bold text-dark">Stay Signed In</strong>.
+                    </p>
+                    <div class="Semibold mb-2">
+                        <button class="btn btn-outline-orange font-13  text-uppercase px-3 " id="signout-button">Signout  </button>
+                        <button class="btn btn-orange font-13   text-uppercase  px-3  ml-2 " id="stay-logged-in-button">Stay signed in</button>
+                    </div>
+
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+ *@
+
+    <div class="modal fade" id="SessionWarning" data-backdrop="static" data-keyboard="false">
+        <div class="modal-dialog modal-dialog-centered w_360" role="document">
+            <div class="modal-content rounded  border-0 shadow">
+             
+                <div class="text-center mt-n2">
+                    <span class="bg-generic rounded-pill d-inline-block p-3 mt-n5 mb-n4 borderWidth">  <img src="~/images/duration.svg" height="40" alt="" class="" draggable="false" /></span>
+                </div>
+
+
+                <div class="modal-body px-5 pt-5 pb-4 text-center">
+                    <h2 class="Bold text-generic mb-3">Session Expired</h2>
+                    <p class="font-16">
+                        Your session has expired. You'll be logged out in 
+                        <span id="logout-counter-span" class="Bold text-dark">0@(AppSettings.Value.SessionExpireNotificationMinutes):00</span>
+                    </p>
+                    <p class="font-16">To continue your session, select <strong class="Bold d-block text-dark">Stay Sign In</strong></p>
+
+
+                    <div class="d-flex justify-content-center my-4">
+                        <button type="button" class="btn  btn-outline-generic   px-4 py-2  font-14 Regular mr-3 rounded-pill" id="signout-button">Signout </button>
+                        <button type="button" class="btn btn-generic px-4 py-2  font-14 Regular h-auto  rounded-pill " id="stay-logged-in-button">Stay Signed In </button>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+
+    @*-----------------------------------------Custom Confirm Box:Start------------------------------*@
+    <div id="confirmmodel" class="modal fade">
+        <div class="modal-dialog modal-dialog-centered modal-md">
+            <div class="modal-content border-0 shadow rounded">
+                <div class="modal-header align-items-center mb-2 py-2">
+                    <h5 class="modal-title Bold text-generic font-14 text-capitalize"> Confirm</h5>
+                    <div>
+                        @*<button type="button" class="btn-close" data-dismiss="modal" aria-label="Close">X</button>*@
+                        <button type="button" class="close btn-close" data-dismiss="modal" aria-label="Close"> <span aria-hidden="true" class="font-28">&times;</span> </button>
+                    </div>
+                </div>
+
+
+
+
+                <div class="modal-body pb-0">
+                    @*<h6 class="text-center" id="customConfirmationpopupbody"></h6>*@
+                    <div class="text-center heading-likee" id="customConfirmationpopupbody"></div>
+                    <p class="message text-lg-center"></p>
+                </div>
+                <div class="modal-footer border-0 justify-content-center pt-0">
+                    <button type="button" class="btn btn-success font-12 py-2 px-4 Regular mr-2 confirmmodelYes">Yes</button>
+                    <button type="button" class="btn btn-outline-gray font-12 py-2 px-4 Regular mr-2 confirmmodelNo">No</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    @*-----------------------------------------Custom Confirm Box:End------------------------------*@
+    <script nonce="@Html.ScriptWithNonce()">
+
+        $(document).ready(function () {
+
+            var username = $("#hndusername").val();
+            if (username == null || username == "") {
+                // alert('Session expired!');
+                $("#Logout1")[0].click();
+            }
+
+            // session expire pop up
+            var notificationInterval,
+                logoutInterval,
+                logoutCounterSpan;
+
+            function startNotificationCounter() {
+
+            var counter = @AppSettings.Value.ExpireMinutes;
+
+            notificationInterval = setInterval(function() {
+                    counter--;
+                    if (counter === @AppSettings.Value.SessionExpireNotificationMinutes) {
+
+                        $("#SessionWarning").modal('show');
+                       startLogoutCounter();
+                    }
+                },
+                60000);
+        }
+
+        function startLogoutCounter() {
+            var counter = @(AppSettings.Value.SessionExpireNotificationMinutes * 60);
+            logoutInterval = setInterval(function() {
+                counter--;
+                if (counter < 0) {
+                        $("#Logout1")[0].click();
+                    } else {
+                        var m = Math.floor(counter / 60);
+                        var s = Math.floor(counter % 60);
+                        var mDisplay = m < 10 ? "0" + m : m;
+                        var sDisplay = s < 10 ? "0" + s : s;
+                        logoutCounterSpan.text(mDisplay + ":" + sDisplay);
+                    }
+                },
+                1000);
+        }
+
+            function resetCounters() {
+            $("#SessionWarning").modal('hide');
+            clearInterval(notificationInterval);
+            clearInterval(logoutInterval);
+            logoutCounterSpan.text("0@(AppSettings.Value.SessionExpireNotificationMinutes):00");
+            startNotificationCounter();
+        }
+
+        $(function() {
+           logoutCounterSpan = $("#logout-counter-span");
+
+            startNotificationCounter();
+
+            $("#stay-logged-in-button").click(function() {
+                resetCounters();
+            });
+
+            $("#signout-button").click(function() {
+                $("#Logout1")[0].click();
+            });
+        });
+
+        });
+
+        function Logout() {
+            localStorage.removeItem("lastTab");
+            localStorage.removeItem("lastTab1");
+        }
+
+
+    </script>
+    <script nonce="@Html.ScriptWithNonce()" type="text/javascript">
+        var ListError = {
+             SessionExpire: '@Url.Action("SessionLogout", "Login")',
+             InternalServerError: '@Url.Action("Index", "Login")',
+             NotFound: '@Url.Action("Index", "Login")',
+             LogError: '@Url.Action("LogAjaxError", "Error")'
+
+        }
+
+        $.ajaxSetup({
+            statusCode: {
+                408: function (e) {
+                    $('#LayoutErMsg').empty();
+                    $('#LayoutErMsg').append('Session has expired!');
+                    $('#LayoutErrorMsg').addClass('d-flex');
+                    $('.toastAlert').toast('show');
+                    setTimeout(function () {
+                        $('#LayoutErrorMsg').removeClass('d-flex');
+                        $('.toastAlert').toast('hide');
+                    }, 3000);
+                    setTimeout(function () {
+                        window.location.href = ListError.SessionExpire;
+                    }, 3000);
+
+                },
+                500: function (e) {
+                    // LogAjaxError(e.responseText);
+                    window.location.href = ListError.InternalServerError;
+                },
+                404: function (e) {
+                   // LogAjaxError(e.responseText);
+                   // window.location.href = ListError.NotFound;
+                },
+                200: function () {
+                    //if (distance > 0) {
+                    //    distance = 20 * 60000;
+                    //}
+                }
+            }
+        });
+                function callConfirmationMSG(msg) {
+            $("#customConfirmationpopupbody").empty().append(msg);
+            $("#confirmmodel").modal('show').css("z-index", 99999);
+        }
+            /*----------------------------------------- Custom Confirm Box: Start------------------------------*/
+
+        var modalConfirm = function (callback) {
+        $("#confirmmodel .confirmmodelYes").unbind().on("click", function (e) {
+                    e.preventDefault();
+                    callback(true);
+                    $("#confirmmodel").modal('hide');
+                });
+        $("#confirmmodel .confirmmodelNo").unbind().on("click", function (e) {
+                    e.preventDefault();
+                     callback(false);
+                     $("#confirmmodel").modal('hide');
+                });
+
+            };
+        /*-----------------------------------------Custom Confirm Box:End------------------------------*/
+    </script>
+
+</body>
+</html>

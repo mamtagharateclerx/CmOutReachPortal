@@ -1,0 +1,867 @@
+﻿@model CmOutReachPortal.Domain.Models.AddUpdateUser
+@{
+    ViewBag.Title = "UserManagement";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div id="__AjaxAntiForgeryForm">@Html.AntiForgeryToken()</div>
+<style>
+    .searchAlign .row:first-child .dataTables_filter {
+        position: absolute;
+        top: 1px;
+        margin-right: 78px;
+    }
+</style>
+<section class="fullWrapper ">
+    <div class="filterWrapper">
+        <div class="container-fluid border-bottomm bg-white removeConainerPaddingRight">
+            <div class="row py-2">
+                <div class="col-auto align-self-center">
+                    <h5 class="text-uppercase m-0 text-black Bold font-14 "> User Management </h5>
+                </div>
+                <div class="col-auto ml-auto align-self-center line-height-normal alignBtn">
+                    <div class="d-flex align-items-center ">
+                        <a href="javascript:void(0);" id="divShowHide" class="text-white Semibold font-13 d-flex filterClick pr-3 pl-1 align-items-center bg-primary rounded-pill py-1 addUserClick">
+                            <b class="mr-1 font-14 rounded-pill bg-white text-primary"> + </b> Add User
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="container-fluid formControls multiselectSearch collapse shadow border-top" id="multiCollapseExample2">
+            <div class="mb-4">
+                <a href="javascript:void(0);" class="font-24 font-weight-normal float-right closeFilter"><span aria-hidden="true">&times;</span></a>
+                <div class="formControls line-height-normal" id="">
+                    <div class="row py-2">
+                        <div class="col-md-4 col-sm-6">
+                            <div class="form-group my-2">
+                                <div class="d-flex align-items-center">
+                                    <label class="mb-0  Semibold col-4 text-right pr-0">First Name</label>
+                                    <div class="ml-auto col-8">
+                                        <input id="txtFirstName" type="text" class="form-control form-control-sm font-13 shadow-none rounded-pill " />
+                                    </div>
+                                </div>
+                                <span class="text-danger d-block text-right col-12" id="errFirstName"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-4 col-sm-6">
+                            <div class="form-group my-2">
+                                <div class="d-flex align-items-center">
+                                    <label class="mb-0  Semibold col-4 text-right pr-0">Last Name</label>
+                                    <div class="ml-auto col-8">
+                                        <input id="txtLastName" type="text" class="form-control form-control-sm font-13 shadow-none rounded-pill " />
+                                    </div>
+                                </div>
+                                <span class="text-danger d-block text-right col-12" id="errLastName"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-4 col-sm-6">
+                            <div class="form-group my-2">
+                                <div class="d-flex align-items-center">
+                                    <label class="mb-0 Semibold text-dark col-4 text-right pr-0">Login Name</label>
+                                    <div class="ml-auto col-8">
+                                        <input id="txtLoginName" value="" type="text" class="form-control form-control-sm font-13 shadow-none rounded-pill " />
+                                    </div>
+                                </div>
+                                <span class="text-danger d-block text-right col-12" id="errLoginName"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-4 col-sm-6">
+                            <div class="form-group my-2">
+                                <div class="d-flex align-items-center">
+                                    <label class="mb-0   Semibold col-4 text-right pr-0">Password</label>
+                                    <div class="ml-auto col-8">
+                                        <input id="txtPassword" type="password" class="form-control form-control-sm font-13 shadow-none rounded-pill " />
+                                    </div>
+                                </div>
+                            </div>
+                            <span class="text-danger d-block text-right col-12" id="errPassword"></span>
+                        </div>
+                        <div class="col-md-4 col-sm-6">
+                            <div class="form-group my-2">
+                                <div class="d-flex align-items-center">
+                                    <label class="mb-0   Semibold col-4 text-right pr-0">Retype Password</label>
+                                    <div class="ml-auto col-8">
+                                        <input id="txtRetypePassword" type="password" class="form-control form-control-sm font-13 shadow-none rounded-pill " />
+                                    </div>
+                                </div>
+                                <span class="text-danger d-block text-right col-12" id="errRetypePassword"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-4 col-sm-6">
+                            <div class="form-group my-2">
+                                <div class="d-flex align-items-center">
+                                    <label class="mb-0   Semibold col-4 text-right pr-0">Email</label>
+                                    <div class="ml-auto col-8">
+                                        <input id="txtEmail" class="form-control form-control-sm font-13 shadow-none rounded-pill " />
+                                    </div>
+                                </div>
+                                <span class="text-danger d-block text-right col-12" id="errEmail"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-4 col-sm-6">
+                            <div class="form-group my-2">
+                                <div class="d-flex align-items-center">
+                                    <label class="mb-0   Semibold col-4 text-right pr-0">Role</label>
+                                    <div class="ml-auto col-8">
+                                        <select id="ddlRole" class="custom-select form-control  selectpicker " data-live-search="true"
+                                                title="Select" multiple>
+                                            <option value="1">Analyst</option>
+                                            <option value="2">Auditor</option>
+                                            <option value="3">Team Lead</option>
+                                            <option value="4">QA</option>
+                                            <option value="5">Admin</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <span class="text-danger d-block text-right col-12" id="errRole"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-4 col-sm-6">
+                            <div class="form-group my-2">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <label class="mb-0  Semibold col-4 text-right pr-0">Status</label>
+                                    <div class="ml-auto col-8">
+                                        <button id="btnStatus" type="button" class="btn btn-toggle" data-toggle="button"
+                                                aria-pressed="true" autocomplete="off">
+                                            <div class="handle"></div>
+                                        </button>
+                                    </div>
+                                </div>
+                                <span class="text-danger d-block text-right col-12" id="errStatus"></span>
+                            </div>
+                        </div>
+                        <div class="col-12 text-center">
+                            <div class="form-group my-2">
+                                <div class="">
+                                    <button class="btn rounded-pill px-4  bg-primary font-13 Semibold text-white mr-2" id="btnSubmit"> Submit </button>
+                                    <button class="btn rounded-pill px-4 font-13 Semibold  btn-outline-primary " id="btnReset"> Reset </button>
+                                </div>
+                            </div>
+                        </div>
+                        <input type="hidden" id="hdnSelectedUserID" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="mainBody bg-white ">
+        <div class="container-fluid formControls multiselectSearch">
+            <!--end of container-->
+            <hr class="m-0  tborder" />
+            <div class="position-relative" id="">
+                <div class="customTable   dataTableSearch searchAlign">
+                    <div class="blockLoader" style="display: none;" id=""> <span class="Iconload"> <span class="textLoading">Loading..</span> </span> </div>
+                    <table id="umTable" class="table  Semibold tableStriped m-0 mainTable" style="width:100%">
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</section>
+<div aria-live="polite" aria-atomic="true" id="ErrorMsg" class="justify-content-center align-items-center toastCenter" style="display:none;">
+
+    <div class="toast  rounded-0 toastAlert " role="alert" aria-live="assertive" aria-atomic="true" data-autohide="false">
+
+        <div class="toast-body p-4">
+            <span class="fa  fa-warning fa-2x mr-2"></span>
+            <span id="ErMsg"></span>
+            <button type="button" class="ml-2 mt-n1 close" data-dismiss="toast" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+    </div>
+</div>
+<div aria-live="polite" aria-atomic="true" id="SuccessMsg" class="justify-content-center align-items-center toastCenter" style="display:none;">
+
+    <!-- Then put toasts within -->
+    <div class="toast  rounded-0 toastSuccess " role="alert" aria-live="assertive" aria-atomic="true" data-autohide="false">
+
+        <div class="toast-body p-4">
+            <div class="d-flex align-items-center">
+                <span class="fa fa-check-circle fa-2x mr-2"></span>
+                <span id="alertmsg"></span>
+            </div>
+            <button type="button" class="ml-3 mt-n1 close" data-dismiss="toast" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+
+
+    </div>
+</div>
+
+<script nonce="@Html.ScriptWithNonce()">
+
+    $(document).ready(function (e) {
+        var selectedid = localStorage.getItem('selectedid');
+        if (selectedid != null) {
+            $('#ddlviewAs').val(selectedid);
+            $('.selectpicker').selectpicker('refresh');
+        }
+        $('body').addClass('overflow-x-hidden');
+        BindData();
+    });
+
+    function UMTableDataTable() {
+        var table = $('#umTable').DataTable({
+            "ordering": true,
+            'columnDefs': [{
+                'targets': [0, 1, 6], // column index (start from 0)
+                'orderable': false, // set orderable false for selected columns
+            }],
+            "responsive": true,
+            searching: true,
+            "bLengthChange": false,
+            "bAutoWidth": true,
+            //scrollY:"50vh",
+            scrollX: true,
+            scrollCollapse: true,
+            paging: true,
+            fixedColumns: false,
+            "info": true,
+            language: {
+                oPaginate: {
+                    sNext: '<i class="fa fa-chevron-right"></i>',
+                    sPrevious: '<i class="fa fa-chevron-left"></i>',
+                    sFirst: '<i class="fa fa-step-backward"></i>',
+                    sLast: '<i class="fa fa-step-forward"></i>'
+                },
+                "sSearch": '<a class="btn searchBtn" id="searchBtn"><i class="fa fa-search"></i></a>',
+                searchPlaceholder: "Search"
+            },
+
+            "lengthMenu": [[10, 25, 50, -1], [10, 25, 50, "All"]],
+            "bDestroy": true,
+        });
+
+    }
+
+    function BindData() {
+        var username = $("#hndusername").val();
+        if (username == null || username == "") {
+            $('#ErMsg').empty();
+            $('#ErMsg').append('Session expired!!');
+            $('#ErrorMsg').addClass('d-flex');
+            $('.toastAlert').toast('show');
+            setTimeout(function () {
+                $('#ErrorMsg').removeClass('d-flex');
+                $('.toastAlert').toast('hide');
+            }, 150000);
+            $("#Logout1")[0].click();
+        }
+        else {
+            $.ajax({
+                type: "GET",
+                contentType: "application/json; charset=utf-8",
+                url: "@Url.Action("GetUserDetails", "UserManagement")",
+                async: false,
+                dataType: 'html',
+                //data: { null },
+                success: function (response) {
+
+                    //console.log(response);
+                    if (response != "") {
+                        var jsonp = jQuery.parseJSON(response);
+                        var UserDetailsList = jsonp.userDetails.userManagementList;
+                        //console.log(UserDetailsList);
+
+                        $('#umTable').empty();
+                        var tr;
+                        var headerRow = '<thead class="font-12 Bold"><tr class="text-uppercase">'
+
+                            + '<th width="12%" class="no-sort"><div class="thCol"> Login Name</div></th>'
+                            + '<th width="10%"><div class="thCol">First Name</div></th>'
+                            + '<th width="10%"><div class="thCol">Last Name</div></th>'
+                            + '<th width="16%"><div class="thCol">Role</div></th>'
+                            + '<th width="12%"><div class="thCol">STATUS</div></th>'
+                            + '<th width="21%"><div class="thCol">Email</div></th>'
+                            + '<th width="7%"><div class="thCol">Edit</div></th>'
+                            + '</tr></thead><tbody class="text-black-50">';
+
+                        $("#umTable").append(headerRow);
+
+                        // Bind Data
+                        if (UserDetailsList.length > 0) {
+                            for (var i = 0; i < UserDetailsList.length; i++) {
+                                tr = $('<tr/>');
+
+                                tr.append('<td><span class="">' + UserDetailsList[i].loginName + '</td>');
+                                tr.append('<td><span class="">' + UserDetailsList[i].firstName + '</td>');
+                                tr.append('<td><span class="">' + UserDetailsList[i].lastName + '</td>');
+                                tr.append('<td>' + UserDetailsList[i].roles + '</td>');
+                                tr.append('<td><span class="">' + UserDetailsList[i].status + '</td>');
+                                tr.append('<td>' + UserDetailsList[i].email + '</td>');
+                                tr.append('<td><a href="javascript:void(0);" data-userid="' + UserDetailsList[i].userId
+                                    + '" data-firstName="' + UserDetailsList[i].firstName
+                                    + '" data-lastName="' + UserDetailsList[i].lastName
+                                    + '" data-loginName="' + UserDetailsList[i].loginName
+                                    + '" data-email="' + UserDetailsList[i].email
+                                    + '" data-password="' + UserDetailsList[i].password
+                                    + '" data-roles="' + UserDetailsList[i].roles
+                                    + '" data-roleids="' + UserDetailsList[i].roleIds
+                                    + '" data-status="' + UserDetailsList[i].status
+                                    + '" class="editDetails editClick"> <span class="fa fa-pencil"></span></a></td>');
+
+                                $("#umTable").append(tr);
+                            }
+                        }
+
+                        $("#umTable").append('</tbody>');
+
+                        UMTableDataTable();
+                    }
+                },
+
+                error: function (xhr, ajaxOptions, thrownError) {
+                    //alert(xhr.responseText);
+                    //alert(thrownError);
+
+                        $('#ErMsg').empty();
+                        $('#ErMsg').append('Could not load data.');
+                        $('#ErrorMsg').addClass('d-flex');
+                        $('.toastAlert').toast('show');
+                        setTimeout(function () {
+                            $('#ErrorMsg').removeClass('d-flex');
+                            $('.toastAlert').toast('hide');
+                        }, 3000);
+
+                    //alert('Could not load data.');
+                }
+            });
+            $(".blockLoader").fadeOut();
+
+        }
+    }
+
+    $("#btnSubmit").click(function () {
+        var currentUserId = $("#hdnuserid").val();
+        var username = $("#hndusername").val();
+        if (username == null || username == "") {
+            $('#ErMsg').empty();
+            $('#ErMsg').append('Session expired!!');
+            $('#ErrorMsg').addClass('d-flex');
+            $('.toastAlert').toast('show');
+            setTimeout(function () {
+                $('#ErrorMsg').removeClass('d-flex');
+                $('.toastAlert').toast('hide');
+            }, 150000);
+            $("#Logout1")[0].click();
+        }
+        else {
+            var i = CheckValidations();
+            if (i != 1) {
+                var Role = $("#ddlRole").val();
+                Role = Role.toString();
+
+                var hdnSelectedUserID = $("#hdnSelectedUserID").val();
+                var addUpdateUser = new Object();
+
+                addUpdateUser.FirstName = $("#txtFirstName").val();
+                addUpdateUser.LastName = $("#txtLastName").val();
+                addUpdateUser.LoginName = $("#txtLoginName").val();
+                addUpdateUser.Email = $("#txtEmail").val();
+                addUpdateUser.Password = $("#txtPassword").val();
+                addUpdateUser.Roles = Role;
+
+                if (hdnSelectedUserID == '' || hdnSelectedUserID == null || hdnSelectedUserID == undefined) {
+                    addUpdateUser.UserId = 0;
+                }
+                else { addUpdateUser.UserId = hdnSelectedUserID; }
+
+                var status = $("button#btnStatus").attr('aria-pressed');
+                if (status == 'true') { addUpdateUser.Status = 'A'; }
+                else if (status == 'false') { addUpdateUser.Status = 'D'; }
+
+
+
+                // Ajax call
+                 $.ajax({
+                    type: "POST",
+                    url: "@Url.Action("AddUpdateUserDetails", "UserManagement")",
+                    headers: { "RequestVerificationToken": $('input[name="__RequestVerificationToken"]').val() },
+                    //dataType: 'json',
+                    data: { "InputString": JSON.stringify(addUpdateUser) },
+                    success: function (response) {
+                         //alert(response);
+                        if (response != null && response != '') {
+                            var res = response.split('~');
+                            //alert(res[0] + '--' + res[1]);
+
+                            if (res[0] == 'Success') {
+                                $("#alertmsg").empty();
+                                $("#alertmsg").append(res[1]);
+
+                                $('#SuccessMsg').addClass('d-flex');
+                                $('.toastSuccess').toast('show');
+
+                                setTimeout(function () {
+                                    $('#SuccessMsg').removeClass('d-flex');
+                                    $('.toastSuccess').toast('hide');
+                                }, 2000);
+
+                                setTimeout(function () {
+                                    location.reload(true);
+                                }, 2000);
+
+                                $("#hdnSelectedUserID").val('');
+                                Reset();
+                                $(".closeFilter").click();
+                                if (currentUserId == hdnSelectedUserID) {
+                                    if (Role.indexOf('3') > -1) {
+                                        //alert('team lead present');
+                                        window.location.href = "@Url.Action("UserManagement", "UserManagement")";
+                                    }
+                                    else {
+                                        //alert('team lead removed');
+                                        if (Role.indexOf('1') > -1) {
+                                            window.location.href = "@Url.Action("Index", "AnalystDeal")";
+                                        }
+                                        else if (Role.indexOf('2') > -1) {
+                                            window.location.href = "@Url.Action("Index", "AuditorDeal")";
+                                        }
+                                    }
+                                }
+                                else {
+                                    BindData();
+                                }
+                            }
+                            else if (res[0] == 'Error') {
+                                $('#ErMsg').empty();
+                                $('#ErMsg').append(res[1]);
+                                $('#ErrorMsg').addClass('d-flex');
+                                $('.toastAlert').toast('show');
+                                setTimeout(function () {
+                                    $('#ErrorMsg').removeClass('d-flex');
+                                    $('.toastAlert').toast('hide');
+                                }, 2000);
+                                $(".filterClick").click();
+
+                                $("#txtFirstName").val(addUpdateUser.FirstName);
+                                $("#txtLastName").val(addUpdateUser.LastName);
+
+                                if (res[1].indexOf('Login') > -1) { $("#txtLoginName").val(''); }
+                                else { $("#txtLoginName").val(addUpdateUser.LoginName); }
+
+                                $("#txtPassword").val(addUpdateUser.Password);
+                                $("#txtRetypePassword").val(addUpdateUser.Password);
+
+                                if (res[1].indexOf('Email') > -1) { $("#txtEmail").val('');}
+                                else { $("#txtEmail").val(addUpdateUser.Email); }
+
+                                var array = Role.split(',');
+                                $('#ddlRole').selectpicker('val', array);
+
+                                var status = $("button#btnStatus").attr('aria-pressed');
+                                if (status == 'Inactive') {
+                                    $("button#btnStatus").attr('aria-pressed', 'false');
+                                    $("button#btnStatus").removeClass('active');
+                                }
+                                else if (status == 'Active') {
+                                    $("button#btnStatus").attr('aria-pressed', 'true');
+                                    $("button#btnStatus").addClass('active');
+                                }
+
+                                //BindData();
+                            }
+                            //else {
+                            //    $('#ErMsg').empty();
+                            //    $('#ErMsg').append('Some error occured!!');
+                            //    $('#ErrorMsg').addClass('d-flex');
+                            //    $('.toastAlert').toast('show');
+                            //    setTimeout(function () {
+                            //        $('#ErrorMsg').removeClass('d-flex');
+                            //        $('.toastAlert').toast('hide');
+                            //    }, 150000);
+                            //}
+                        }
+
+                    },
+
+                    error: function (xhr, ajaxOptions, thrownError) {
+
+                        $('#ErMsg').empty();
+                        $('#ErMsg').append('Could not load data.');
+                        $('#ErrorMsg').addClass('d-flex');
+                        $('.toastAlert').toast('show');
+                        setTimeout(function () {
+                            $('#ErrorMsg').removeClass('d-flex');
+                            $('.toastAlert').toast('hide');
+                        }, 3000);
+                    }
+                });
+                $(".blockLoader").fadeOut();
+
+            }
+        }
+
+    });
+
+    $("#btnReset").click(function () {
+        Reset();
+    });
+
+    $("#btnStatus").click(function () {
+        var a = $("button#btnStatus").attr('aria-pressed');
+        //alert(a);
+    });
+
+    $('body').on('click', '.editClick', function () {
+        var UserID = $(this).attr('data-userid');
+        //alert(UserID);
+        if (UserID != '' && UserID != null && UserID != undefined && UserID != '0') {
+            $("#hdnSelectedUserID").val(UserID);
+            var firstName = $(this).attr('data-firstname');
+            var lastName = $(this).attr('data-lastname');
+            var loginName = $(this).attr('data-loginname');
+            var email = $(this).attr('data-email');
+            var password = $(this).attr('data-password');
+            var roles = $(this).attr('data-roles');
+            var roleids = $(this).attr('data-roleids');
+            var status = $(this).attr('data-status');
+            //alert($("#hdnSelectedUserID").val() + '-' + firstName + '-' + lastName + '-' + loginName + '-' + email + '-' + password + '-' + roles + '-' + roleids + '-' + status + '-' + status);
+
+            $(".filterClick").click();
+            $('#divShowHide').addClass('selected');
+
+            $("#txtFirstName").val(firstName);
+            $("#txtLastName").val(lastName);
+            $("#txtLoginName").val(loginName);
+            $("#txtPassword").val(password);
+            $("#txtRetypePassword").val(password);
+            $("#txtEmail").val(email);
+
+            var array = roleids.split(',');
+            $('#ddlRole').selectpicker('val', array);
+
+
+            if (status == 'Inactive') {
+                $("button#btnStatus").attr('aria-pressed', 'false');
+                $("button#btnStatus").removeClass('active');
+            }
+            else if (status == 'Active') {
+                $("button#btnStatus").attr('aria-pressed', 'true');
+                $("button#btnStatus").addClass('active');
+            }
+        }
+    });
+
+    $(".addUserClick").click(function () {
+        $(this).removeClass('text-white');
+        $("#txtFirstName").val('');
+        $("#txtLastName").val('');
+        $("#txtLoginName").val('');
+        $("#txtPassword").val('');
+        $("#txtRetypePassword").val('');
+        $("#txtEmail").val('');
+        $('#ddlRole').selectpicker('val', '');
+    });
+
+    // ============================ Validation starts here ============================
+
+    $("#txtFirstName").change(function () {
+
+        if ($('#txtFirstName').val() == '' || $('#txtFirstName').val() == null || $('#txtFirstName').val() == undefined) {
+            $("#txtFirstName").val('');
+            $("#txtFirstName").addClass("is-invalid");
+            $("#errFirstName").text("Enter first name");
+        }
+        else {
+            $("#txtFirstName").removeClass("is-invalid");
+            $("#errFirstName").text('');
+
+            //// Set Login Name Text
+            //if ($("#txtLoginName").val() != '' && $("#txtLoginName").val() != null && $("#txtLoginName").val() != undefined) {
+            //    $("#txtLoginName").val($("txtLastName").val() + '.' + $('##txtLoginName').val());
+            //    $("#txtLoginName").removeClass("is-invalid");
+            //    $("#errLoginName").text('');
+            //}
+            //else {
+            //    $("#txtLoginName").val($('#txtFirstName').val());
+            //    $("#txtLoginName").removeClass("is-invalid");
+            //    $("#errLoginName").text('');
+            //}
+        }
+
+    });
+
+    $("#txtLastName").change(function () {
+        if ($('#txtLastName').val() == '' || $('#txtLastName').val() == null || $('#txtLastName').val() == undefined) {
+            $("#txtLastName").val('');
+            $("#txtLastName").addClass("is-invalid");
+            $("#errLastName").text("Enter last name");
+        }
+        else {
+            $("#txtLastName").removeClass("is-invalid");
+            $("#errLastName").text('');
+
+            //// Set Login Name Text
+            //if ($("#txtLoginName").val() != '' && $("#txtLoginName").val() != null && $("#txtLoginName").val() != undefined)
+            //{
+            //    $("#txtLoginName").val($("#txtLoginName").val() + '.' + $('#txtLastName').val());
+            //    $("#txtLoginName").removeClass("is-invalid");
+            //    $("#errLoginName").text('');
+            //}
+        }
+    });
+
+    $("#txtLoginName").change(function () {
+
+        if ($('#txtLoginName').val() == '' || $('#txtLoginName').val() == null || $('#txtLoginName').val() == undefined) {
+            $("#txtLoginName").val('');
+            $("#txtLoginName").addClass("is-invalid");
+            $("#errLoginName").text("Enter login name");
+        }
+        else {
+            $("#txtLoginName").removeClass("is-invalid");
+            $("#errLoginName").text('');
+        }
+
+    });
+
+    $("#txtPassword").change(function () {
+
+        if ($('#txtPassword').val() == '' || $('#txtPassword').val() == null || $('#txtPassword').val() == undefined) {
+            $("#txtPassword").val('');
+            $("#txtPassword").addClass("is-invalid");
+            $("#errPassword").text("Enter password");
+        }
+        else {
+            $("#txtPassword").removeClass("is-invalid");
+            $("#errPassword").text('');
+        }
+
+    });
+
+    $("#txtRetypePassword").change(function () {
+
+        if ($('#txtRetypePassword').val() == '' || $('#txtRetypePassword').val() == null || $('#txtRetypePassword').val() == undefined) {
+            $("#txtRetypePassword").val('');
+            $("#txtRetypePassword").addClass("is-invalid");
+            $("#errRetypePassword").text("Enter confirm password");
+        }
+        else if ($('#txtPassword').val() != '' && $('#txtPassword').val() != null && $('#txtPassword').val() != undefined &&
+            $('#txtRetypePassword').val() != '' && $('#txtRetypePassword').val() != null && $('#txtRetypePassword').val() != undefined &&
+            $('#txtPassword').val() != $('#txtRetypePassword').val()) {
+                $("#txtRetypePassword").val('');
+                $("#txtRetypePassword").addClass("is-invalid");
+                $("#errRetypePassword").text("Password & confirm password doesn't match");
+        }
+        else {
+            $("#txtRetypePassword").removeClass("is-invalid");
+            $("#errRetypePassword").text('');
+        }
+    });
+
+    $("#txtEmail").change(function () {
+
+        if ($('#txtEmail').val() == '' || $('#txtEmail').val() == null || $('#txtEmail').val() == undefined) {
+            $("#txtEmail").val('');
+            $("#txtEmail").addClass("is-invalid");
+            $("#errEmail").text("Enter email");
+        }
+        else if ($('#txtEmail').val() != '' && $('#txtEmail').val() != null && $('#txtEmail').val() != undefined
+            && !isEmail($('#txtEmail').val())) {
+            $("#txtEmail").val('');
+            $("#txtEmail").addClass("is-invalid");
+            $("#errEmail").text("Enter valid email");
+        }
+        else {
+            $("#txtEmail").removeClass("is-invalid");
+            $("#errEmail").text('');
+        }
+    });
+
+    $("#ddlRole").change(function () {
+
+        if ($('#ddlRole').val() == '' || $('#ddlRole').val() == null || $('#ddlRole').val() == undefined) {
+           // $('#ddlRole').selectpicker('val', '');
+            $("#ddlRole").addClass("is-invalid");
+            $("#errRole").text("Select role(s)");
+        }
+        else {
+            $("#ddlRole").removeClass("is-invalid");
+            $("#errRole").text('');
+        }
+
+    });
+
+    function CheckValidations() {
+
+        var i = 0;
+
+        // First Name
+        if ($('#txtFirstName').val() == '' || $('#txtFirstName').val() == null || $('#txtFirstName').val() == undefined) {
+            $("#txtFirstName").val('');
+            $("#txtFirstName").addClass("is-invalid");
+            $("#errFirstName").text("Enter first name");
+            i = 1;
+        }
+        else {
+            $("#txtFirstName").removeClass("is-invalid");
+            $("#errFirstName").text('');
+            if (i != 1) {
+                i = 0;
+            }
+        }
+        // Last Name
+        if ($('#txtLastName').val() == '' || $('#txtLastName').val() == null || $('#txtLastName').val() == undefined) {
+            $("#txtLastName").val('');
+            $("#txtLastName").addClass("is-invalid");
+            $("#errLastName").text("Enter last name");
+            i = 1;
+        }
+        else {
+            $("#txtLastName").removeClass("is-invalid");
+            $("#errLastName").text('');
+            if (i != 1) {
+                i = 0;
+            }
+        }
+        // Login Name
+        if ($('#txtLoginName').val() == '' || $('#txtLoginName').val() == null || $('#txtLoginName').val() == undefined) {
+            $("#txtLoginName").val('');
+            $("#txtLoginName").addClass("is-invalid");
+            $("#errLoginName").text("Enter login name");
+            i = 1;
+        }
+        else {
+            $("#txtLoginName").removeClass("is-invalid");
+            $("#errLoginName").text('');
+            if (i != 1) {
+                i = 0;
+            }
+        }
+        // Password
+        if ($('#txtPassword').val() == '' || $('#txtPassword').val() == null || $('#txtPassword').val() == undefined) {
+            $("#txtPassword").val('');
+            $("#txtPassword").addClass("is-invalid");
+            $("#errPassword").text("Enter password");
+            i = 1;
+        }
+        else {
+            $("#txtPassword").removeClass("is-invalid");
+            $("#errPassword").text('');
+            if (i != 1) {
+                i = 0;
+            }
+        }
+        // Retype Password
+        if ($('#txtRetypePassword').val() == '' || $('#txtRetypePassword').val() == null || $('#txtRetypePassword').val() == undefined) {
+            $("#txtRetypePassword").val('');
+            $("#txtRetypePassword").addClass("is-invalid");
+            $("#errRetypePassword").text("Enter confirm password");
+            i = 1;
+        }
+        else {
+            $("#txtRetypePassword").removeClass("is-invalid");
+            $("#errRetypePassword").text('');
+            if (i != 1) {
+                i = 0;
+            }
+        }
+        // Email
+        if ($('#txtEmail').val() == '' || $('#txtEmail').val() == null || $('#txtEmail').val() == undefined) {
+            $("#txtEmail").val('');
+            $("#txtEmail").addClass("is-invalid");
+            $("#errEmail").text("Enter email");
+            i = 1;
+        }
+        else {
+            $("#txtEmail").removeClass("is-invalid");
+            $("#errEmail").text('');
+            if (i != 1) {
+                i = 0;
+            }
+        }
+        // Role
+        if ($('#ddlRole').val() == '' || $('#ddlRole').val() == null || $('#ddlRole').val() == undefined) {
+            //$('#ddlRole').selectpicker('val', '');
+            $("#ddlRole").addClass("is-invalid");
+            $("#errRole").text("Select role(s)");
+            i = 1;
+        }
+        else {
+            $("#ddlRole").removeClass("is-invalid");
+            $("#errRole").text('');
+            if (i != 1) {
+                i = 0;
+            }
+        }
+
+        ////$("#btnReset").val('');
+        //$("#errStatus").val('');
+
+        return i;
+    }
+
+    function isEmail(email) {
+    var regex = /^([a-zA-Z0-9_.+-])+\@@(([a-zA-Z0-9-])+\.)+([a-zA-Z0-9]{2,4})+$/;
+    return regex.test(email);
+    }
+
+    function Reset() {
+        $("#txtFirstName").val('');
+        $("#errFirstName").val('');
+        $("#txtLastName").val('');
+        $("#errLastName").val('');
+        $("#txtLoginName").val('');
+        $("#txtLoginName").val('');
+        $("#txtPassword").val('');
+        $("#errPassword").val('');
+        $("#txtRetypePassword").val('');
+        $("#errRetypePassword").val('');
+        $("#txtEmail").val('');
+        $("#txtEmail").val('');
+        $('#ddlRole').selectpicker('val', '');
+        $("#errRole").val('');
+        $("button#btnStatus").attr('aria-pressed', 'true');
+        $("button#btnStatus").addClass('active');
+        $("#errStatus").val('');
+    }
+
+    // ============================ Validation ends here ============================
+
+    $('.selectpicker').selectpicker();
+
+    $("[data-toggle=popover]").popover({
+        html: true,
+        trigger: 'hover',
+        content: function () {
+            var content = $(this).attr("data-popover-content");
+            return $(content).children(".popover-body").html();
+        }
+    });
+
+    $("body").addClass("popoverBody");
+
+    $('th').on("click.DT", function (e) {
+        extrInfo.remove();
+        $(".extraInfo").removeClass("close");
+        if (!$(e.target).hasClass('sortMask')) {
+            e.stopImmediatePropagation();
+        }
+
+    });
+
+    $(".blockLoader").hide();
+
+    /*================tooltip Start===========*/
+    $('[data-toggle="tooltip"]').tooltip({
+        trigger: 'hover'
+    })
+
+
+    $(".filterClick").click(function () {
+        $(".filterClick").addClass("selected");
+        $("#multiCollapseExample2").slideDown("fast");
+    });
+
+    $(".closeFilter").click(function () {
+        $(".filterClick").removeClass("selected");
+        $("#multiCollapseExample2").slideUp("fast");
+        $("#divShowHide").addClass('text-white');
+        $("#hdnSelectedUserID").val('');
+    });
+
+</script>

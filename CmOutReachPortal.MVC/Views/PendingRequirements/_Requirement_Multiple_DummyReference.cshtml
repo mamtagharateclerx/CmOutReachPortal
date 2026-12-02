@@ -1,0 +1,849 @@
+﻿@using CmOutReachPortal.Domain.Models
+@model List<CmOutReachPortal.Domain.Models.AttributeControls>
+@{
+    var masterValues = ViewData["MasterValues"] as List<MasterValues>;
+    // var CaseRequirementTransID = ViewData["CaseRequirementTransID"];
+    // var EntityID = ViewData["EntityID"];
+}
+<style>
+    .adminPortal table.paddingbottom-0 td {
+        padding-bottom: 0rem !important;
+    }
+
+    .disabled_CSS {
+        background: #CCC !important;
+        color: black !important;
+        border: 1px solid #666 !important;
+    }
+
+    div#tblParty_wrapper .dataTables_scrollBody {
+        height: auto !important;
+    }
+
+    div#tblParty_wrapper .DTFC_ScrollWrapper {
+        height: auto !important;
+    }
+
+    .disabled_CSS {
+        background: #CCC !important;
+        color: black !important;
+        border: 1px solid #666 !important;
+    }
+
+    div#divAutomationParty table tbody tr td {
+        border-bottom: 1px solid #eee !important;
+        padding: 0.6rem 0.75rem !important;
+        line-height: normal;
+        vertical-align: middle;
+    }
+
+    .actionHover a {
+        filter: grayscale(100%);
+        opacity: 0.8;
+    }
+
+        .actionHover a:hover {
+            filter: grayscale(0);
+            opacity: 1;
+        }
+
+    .right_modal.w_50 .modal-dialog {
+        max-width: 84%;
+        width: 100%;
+    }
+
+    .ParallelScreeningUniqueID {
+        position: relative;
+        top: 3px;
+    }
+
+    .dummyreference {
+        display: none;
+    }
+</style>
+
+@{
+
+    var getMinRowNo = Model.Select(x => x.RowID).Distinct().Min();
+    var intSectionNo = Model[0].intSectionID;
+    var addInput = "";
+    var addInputbtn = "";
+    var addInputbtnidnv = "";
+    var isAllControlReadOnly = 0;
+    var bitReadOnly = ViewBag.bitReadOnly;
+    var bitScreeningParallel = 0;// Session["bitScreeningParallel"];
+    var bitEntityAlternateTogetherTriggerScreening = 0;// Session["bitEntityAlternateTogetherTriggerScreening"];
+    //var attributeCount =  Model.Where(x => x.isDummyReference == null).Select(x => x.isDummyReference == null).Count();
+    var attributeCount = Model.Count(x => x.isDummyReference == null || x.isDummyReference == false);
+
+
+    <div class="shadow-none tabularView tableControls mt-4 mb-2" id="">
+        <table class="table table-fixed paddingbottom-4 custom_table m-0 table-borderless text-nowrap tblParty" id=@($"tblParty_{Model[0].intSectionID}_{Model[0].intCaseRequirementTransID}") style="width:100%;">
+            <thead>
+
+                @if (((Model[0].intAttributeID == 656 && !Convert.ToBoolean(bitEntityAlternateTogetherTriggerScreening))
+                            || Model[0].intAttributeID == 0) && Convert.ToBoolean(bitScreeningParallel))
+                {
+                <th>Select</th>
+            }
+            @foreach (var item in Model.Where(x => x.RowID == getMinRowNo && x.IntControlID != 15))
+            {
+                <th>@item.StrControlGroupName</th>
+            }
+            @if (Model[0].isFieldUpdateOnly == false)
+            {
+
+                <th>Action</th>
+            }
+
+            </thead>
+            <tbody class="">
+
+                @{
+                    var getTotalDistinctRowNoCount = Model.Select(x => x.RowID).Distinct().Count();
+                    var lstgetDistinctRowNo = Model.OrderBy(x => x.RowID).Select(x => x.RowID).Distinct().ToList();
+
+                }
+                @for (int i = 0; i < getTotalDistinctRowNoCount; i++)
+                {
+
+                    var OwnerCase = "";
+                    <tr>
+
+                        @for (int j = 0; j < Model.Count; j++)
+                        {
+                            if (addInput == "" && Model[j].IsReadOnlyAttribute == true)
+                            {
+                                addInput = " disabled disabled_CSS";
+                                addInputbtn = " disabled ";
+                            }
+
+                            @*There may be change in logic for Alternate hence Code commented Model[0].intAttributeID == 656 ||*@
+                            if (((Model[0].intAttributeID == 656 && !Convert.ToBoolean(bitEntityAlternateTogetherTriggerScreening)) || Model[0].intAttributeID == 0) && Convert.ToBoolean(bitScreeningParallel)
+                            && Model[j].RowID == lstgetDistinctRowNo[i]) //add this check box only on time
+                            {
+                                @*There may be change in logic for Alternate hence Code commented Model[0].intAttributeID == 656 ||*@
+                                if (@Model[j].intFieldID == 656 || @Model[j].intFieldID == 0)//intFieldID is attribute ID and it is 0 for UniquesID attribute,656: uniqueid of alternat name
+                                {
+                                    //--@Model[j].intFieldID == 0 &&
+                                    if (@Model[j].lstScreeningOwner.Count > 0)
+                                    {
+                                        if (@Model[j].lstScreeningOwner.Any(a => a.UniqueID == @Model[j].strUpdatedValue && a.ScreeningOwnerCase != ""))
+                                        {
+                                            OwnerCase = @Model[j].lstScreeningOwner.
+                                            Where(a => a.UniqueID == @Model[j].strUpdatedValue).
+                                            Select(x => x.ScreeningOwnerCase).FirstOrDefault();
+                                            var IsRevokeApplicable = @Model[j].lstScreeningOwner.
+                                            Where(a => a.UniqueID == @Model[j].strUpdatedValue).
+                                            Select(x => x.IsScreeningRevokeApplicable).FirstOrDefault();
+                                            <td>
+                                                <input type="checkbox" class="ParallelScreeningUniqueID" data-ParallelUnqueID="@Model[j].strUpdatedValue"
+                                                       data-toggle="popover" data-placement="top" disabled
+                                                       data-content="Screening in progress with CaseID: @OwnerCase" />
+                                                @*--History we will do in future*@
+                                                <a href="javascript:void(0);"
+                                                   class="removeRow ml-2 text-generic position-relative screening-icon"
+                                                   data-ScreeningInfoUnqueID="@Model[j].strUpdatedValue" data-placement="top"
+                                                   data-content="" data-toggle="popover">
+                                                    <img src="../Resources/Images/InformationIcon.svg" alt="InformationIcon" width="18px" height="18px" />
+                                                </a>
+                                                @if (IsRevokeApplicable)
+                                                {
+                                                    <a href="javascript:void(0);" class="removeRow mr-2 text-generic position-relative aParallelRevert cls_RevokeParallelScreening" data-toggle="modal" data-UpdatedValue="@Model[j].strUpdatedValue">
+                                                        <img src="../Resources/Images/revoke_Icon.svg" alt="revoke_Icon" width="" height="" title="Revoke Parallel Screening" />
+                                                    </a>
+                                                }
+                                            </td>
+                                        }
+                                        else if (@Model[j].lstScreeningOwner.Any(a => a.UniqueID == @Model[j].strUpdatedValue && a.PartyOwnerCase != ""))
+                                        {
+                                            OwnerCase = @Model[j].lstScreeningOwner.
+                                            Where(a => a.UniqueID == @Model[j].strUpdatedValue).
+                                            Select(x => x.PartyOwnerCase).FirstOrDefault();
+                                            <td>
+                                                <input type="checkbox" class="ParallelScreeningUniqueID" data-ParallelUnqueID="@Model[j].strUpdatedValue"
+                                                       data-toggle="popover" data-placement="top" disabled
+                                                       data-content="This Party is Owned by: @OwnerCase" />
+
+                                                <a href="javascript:void(0);"
+                                                   class="removeRow ml-2 text-generic position-relative screening-icon"
+                                                   data-ScreeningInfoUnqueID="@Model[j].strUpdatedValue" data-placement="top"
+                                                   data-content="" data-toggle="popover">
+                                                    <img src="../Resources/Images/InformationIcon.svg" alt="InformationIcon" width="18px" height="18px" />
+                                                </a>
+                                            </td>
+                                        }
+                                        else if (@Model[j].strUpdatedValue == "")
+                                        {
+                                            // No check box in that case
+                                            <td></td>
+                                        }
+                                        else
+                                        {
+                                            <td>
+                                                <input type="checkbox" class="ParallelScreeningUniqueID" data-ParallelUnqueID="@Model[j].strUpdatedValue" />
+                                                <a href="javascript:void(0);"
+                                                   class="removeRow ml-2 text-generic position-relative screening-icon"
+                                                   data-ScreeningInfoUnqueID="@Model[j].strUpdatedValue" data-placement="top"
+                                                   data-content="" data-toggle="popover">
+                                                    <img src="../Resources/Images/InformationIcon.svg" alt="InformationIcon" width="18px" height="18px" />
+                                                </a>
+                                            </td>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <td></td>
+                                    }
+                                }
+                            }
+
+                            if (Model[j].RowID == lstgetDistinctRowNo[i])
+                            {
+                                if (Model[j].intFieldID != 116 && Model[j].intFieldID != 117 && Model[j].intFieldID != 118 && Model[j].intFieldID != 119 && Model[j].intFieldID != 120 && Model[j].intFieldID != 616 && Model[j].intFieldID != 618 && Model[j].intFieldID != 619 && Model[j].intFieldID != 620 && Model[j].intFieldID != 628)
+                                {
+                                    if (isAllControlReadOnly == 1 && (Model[j].IntControlID != 15))
+                                    {
+                                        <td>
+                                            <div class="d-flex ">
+                                                <div class="form-group mb-0 w-100">
+                                                    <div class="view_mode">
+                                                        @if (Model[j].IntControlID == 3)
+                                                        {
+                                                            if (Model[j].intAttributeID == 156)
+                                                            {
+                                                                //  @Model[j].lstAssociateParties.Where(x => x.ID.ToString() == Model[j].strUpdatedValue).Select(x => x.Values).FirstOrDefault();
+                                                            }
+
+                                                        }
+                                                        else
+                                                        {
+                                                            @Model[j].strUpdatedValue
+                                                        }
+
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                    }
+                                    else
+                                    {
+
+                                        if (Model[j].IntControlID == 1)
+                                        {
+                                            var onBlur = Model[j].vcrControlJavascriptText;
+                                            var tmpClass = "row" + Model[j].RowID;
+                                            <td>
+                                                <div class="d-flex ">
+                                                    <div class="form-group mb-0 w-100">
+                                                        @{
+                                                            string idname = "strUpdatedvalue1-" + Model[j].intFieldID;
+                                                            if (onBlur != "")
+                                                            { //Blur
+                                                              //populating array for dropdown change
+                                                              <script type="text/javascript">
+                                                                  var obj = {};
+                                                                  obj["key"] = "@idname";
+                                                                  obj["value"] = "@onBlur".replaceAll("&#39;","'");
+                                                                  fnblurChngList.push(obj);
+                                                              </script>
+                                                            }
+                                                        }
+                                                        @if (Model[j].VcrFieldCaption == "Link")
+                                                        {
+                                                            // @Html.TextBoxFor(m => Model[j].strUpdatedValue, new { id = idname, @class = "form-control form-control-sm font-12  " + addInput, Name = "strUpdatedvalue1", autocomplete = "off", maxlength = 2000, @readonly = "readonly" })
+                                                            @Html.TextBox("strOutreachvalue", Model[j].strUpdatedValue, new { id = idname, @class = "form-control form-control-sm font-12  " + addInput, Name = "strOutreachvalue", autocomplete = "off", maxlength = 2000, @readonly = "readonly" })
+                                                        }
+                                                        else
+                                                        {
+                                                            if (@Model[j].intFieldID == 0)
+                                                            {
+                                                                // @Html.TextBoxFor(m => Model[j].strUpdatedValue, new { id = idname, @class = "form-control " + tmpClass + " form-control-sm font-12 cls_dynamic_blur" + addInput, Name = "strUpdatedvalue1", autocomplete = "off", maxlength = 2000, @readonly = "readonly" })
+                                                                @Html.TextBox("strOutreachvalue", Model[j].strUpdatedValue, new { id = idname, @class = "form-control form-control-sm font-12 cls_dynamic_blur " + addInput, Name = "strOutreachvalue", autocomplete = "off", maxlength = 2000, @readonly = "readonly" })
+                                                            }
+                                                            else
+                                                            {
+                                                                // @Html.TextBoxFor(m => Model[j].strUpdatedValue, new { id = idname, @class = "form-control " + tmpClass + " form-control-sm font-12 cls_dynamic_blur" + addInput, Name = "strUpdatedvalue1", autocomplete = "off", maxlength = 2000 })
+                                                                @Html.TextBox("strOutreachvalue", Model[j].strUpdatedValue, new { id = idname, @class = "form-control form-control-sm font-12 " + addInput, Name = "strOutreachvalue", autocomplete = "off", maxlength = 2000 })
+                                                            }
+                                                        }
+                                                        <input type="hidden" id="hdnRowID" name="RowID" value="@Model[j].RowID" />
+
+                                                        <input type="hidden" id="strUpdatedvalue1" name="strUpdatedvalue1" value="@Model[j].strUpdatedValue" />
+                                                        <input type="hidden" value="@Model[j].intFieldID" name="intAttributeID" id="hdnAttrid" />
+                                                        <input type="hidden" id="intParentID" name="ParentID" value="@Model[j].intParentID" />
+                                                        <input type="hidden" value="@Model[j].intCaseRequirementTransID" name="hdnRequirementTransID" id="hdnRequirementTransID" />
+                                                        <input type="hidden" value=@Model[j].bitMultiple name="bitIsMultiple" />
+                                                    </div>
+                                                </div>
+                                            </td>
+                                        }
+
+                                        else if (Model[j].IntControlID == 3)
+                                        {
+                                            var onChange = Model[j].vcrControlJavascriptText;
+                                            var tmpClass = "row" + Model[j].RowID;
+                                            <td>
+                                                <div class="d-flex ">
+                                                    <div class="form-group mb-0 w-100">
+                                                        @{
+                                                            string idname = "strOutreachvalue-" + Model[j].intFieldID;
+
+                                                            if (Model[j].intAttributeID == 156)
+                                                            {
+                                                                //  @Html.DropDownListFor(m => Model[j].strUpdatedValue, new SelectList(Model[j].lstAssociateParties, "ID", "Values", Model[j].strUpdatedValue), "-Please select-", new { @id = idname, Name = "strOutreachvalue", @class = "form-control " + tmpClass + " font-12 form-control-sm selectArrow changeValuedrp pr-4 associateParties cls_dynamic_change" + addInput, dataValue = Model[j].RowID })
+                                                            }
+                                                            else
+                                                            {
+                                                                // @Html.DropDownListFor(m => Model[j].strUpdatedValue, new SelectList(Model[j].lstMaster, "ID", "Values", Model[j].strUpdatedValue), "-Please select-", new { @id = idname, Name = "strUpdatedvalue1", @class = "form-control " + tmpClass + " font-12 form-control-sm selectArrow changeValuedrp pr-4 cls_dynamic_change" + addInput })
+
+
+                                                                var ddlItems = masterValues
+                                                                .Where(mv => mv.ParentAttributeID == Model[j].intAttributeID)
+                                                                .Select(mv => new SelectListItem
+                                                                {
+                                                                    Value = mv.ID.ToString(),
+                                                                    Text = mv.Values,
+                                                                    Selected = mv.ID.ToString() == Model[j].strUpdatedValue
+                                                                })
+                                                                .ToList();
+
+                                                                @Html.DropDownList(
+                                                                "strOutreachvalue",
+                                                        ddlItems,
+                                                        "-Please select-",
+                                                        new
+                                                        {
+                                                            id = idname,
+                                                            Name = "strOutreachvalue",
+                                                            data_Attr = Model[j].intFieldID,
+                                                            @class = "form-control font-12 form-control-sm selectArrow pr-4 cls_dynamic_change" + addInput,
+                                                            autocomplete = "off",
+                                                            maxlength = 2000
+                                                        }
+                                                        )
+                                                        }
+                                                        }
+                            <input type="hidden" id="hdnRowID" name="RowID" value="@Model[j].RowID" />
+                            <input type="hidden" id="strUpdatedvalue1" name="strUpdatedvalue1" value="@Model[j].strUpdatedValue" />
+                            <input type="hidden" value="@Model[j].intFieldID" name="intAttributeID" id="hdnAttrid" />
+                            <input type="hidden" id="intParentID" name="ParentID" value="@Model[j].intParentID" />
+                            <input type="hidden" value="@Model[j].intCaseRequirementTransID" name="hdnRequirementTransID" />
+                            <input type="hidden" value=@Model[j].bitMultiple name="bitIsMultiple" />
+                            @if (onChange != null)
+                            {
+                                if (onChange != "")
+                                {
+                                    <script>
+
+                                        $(document).ready(function () {
+                                              var fnDropdownChngList = [];
+                                        })
+                                    </script>
+                                    <script type="text/javascript">
+                                        var obj = {};
+                                        obj["key"] = "@idname";
+                                        obj["value"] = "@onChange".replaceAll("&#39;","'");
+                                        fnDropdownChngList.push(obj);
+                                    </script>
+                                    if (onChange.Contains("EnableDisableFields"))
+                                    {
+                                        <script type="text/javascript">
+
+                                            var chkIdavailable = '@Model[j].intFieldID';
+                                            var value = $('#hdnEnableDisableAttr').val();
+                                                if (typeof value == '') {
+                                                $('#hdnEnableDisableAttr').val('@Model[j].intFieldID');
+                                                }
+                                              else if (typeof value !== 'undefined'){
+                                                if ($('#hdnEnableDisableAttr').val().indexOf(chkIdavailable) != 0) {
+                                                    $('#hdnEnableDisableAttr').val($('#hdnEnableDisableAttr').val()+"," + '@Model[j].intFieldID');
+                                                 }
+                                                }
+                                            //     if ($('#hdnEnableDisableAttr').val() == '') {
+                                            //     $('#hdnEnableDisableAttr').val('@Model[j].intFieldID');
+                                            //     }
+                                            // else if ($('#hdnEnableDisableAttr').val()!=''){
+                                            //     if ($('#hdnEnableDisableAttr').val().indexOf(chkIdavailable) != 0) {
+                                            //         $('#hdnEnableDisableAttr').val($('#hdnEnableDisableAttr').val()+"," + '@Model[j].intFieldID');
+                                            //      }
+                                            //     }
+                                                
+                                        </script>
+                                    }
+                                }
+                            }
+                        </div>
+                    </div>
+                </td>
+                                }
+                                else if (Model[j].IntControlID == 13)
+                {
+                    var onBlur = Model[j].vcrControlJavascriptText;
+                    var val = Model[j].strUpdatedValue;
+                    <td>
+                        <div class="d-flex ">
+                            <div class="form-group mb-0 w-100">
+                                @{
+                                    string idname = Model[j].StrControlName + "-" + Model[j].intFieldID;
+                                    if (onBlur != "")
+                                    {
+                                        //populating array for dropdown change
+                                        <script type="text/javascript">
+                                            var obj = {};
+                                            obj["key"] = "@idname";
+                                            obj["value"] = "@onBlur".replaceAll("&#39;","'");
+                                            fnblurChngList.push(obj);
+                                        </script>
+                                    }
+                                }
+                                @if (Model[j].VcrFieldCaption == "Link")
+                                {
+                                    @Html.TextBox("strOutreachvalue", Model[j].strUpdatedValue, new { id = idname, @class = "form-control form-control-sm font-12 " + addInput, autocomplete = "off", @readonly = "true" })
+                                }
+                                else
+                                {
+                                    @Html.TextBox("strOutreachvalue", Model[j].strUpdatedValue, new { id = idname, @class = "form-control form-control-sm font-12 ValueClass cls_dynamic_blur" + addInput + Model[j].RowID, autocomplete = "off" })
+
+                                }
+                                <input type="hidden" id="hdnRowID" name="RowID" value="@Model[j].RowID" />
+                                <input type="hidden" id="strUpdatedvalue1" name="strUpdatedvalue1" value="@Model[j].strUpdatedValue" />
+                                <input type="hidden" value="@Model[j].intFieldID" name="intAttributeID" id="hdnAttrid" />
+                                <input type="hidden" id="intParentID" name="ParentID" value="@Model[j].intParentID" />
+                                <input type="hidden" value="@Model[j].intCaseRequirementTransID" name="hdnRequirementTransID" />
+                                <input type="hidden" value=@Model[j].bitMultiple name="bitIsMultiple" />
+                            </div>
+                        </div>
+                    </td>
+                }
+
+                else if (Model[j].IntControlID == 2)
+                {
+                    <td>
+                        <div class="d-flex ">
+                            <div class="form-group mb-0 w-100">
+
+                                @if (Model[j].VcrFieldCaption == "Link")// || Model[j].bitEdit == 0  ///commented by swati
+                                {
+
+                                    @Html.TextBox("strOutreachvalue", Model[j].strUpdatedValue, new { id = "strOutreachvalue-" + Model[j].intFieldID, @class = "form-control form-control-sm font-12 bg-white input-datepicker  " + addInput, Name = "strOutreachvalue", autocomplete = "off", maxlength = 2000, @readonly = "readonly" })
+
+                                }
+                                else
+                                {
+                                    @Html.TextBox("strOutreachvalue", Model[j].strUpdatedValue, new { id = "strOutreachvalue-" + Model[j].intFieldID, @class = "form-control form-control-sm font-12 bg-white input-datepicker  " + addInput, Name = "strOutreachvalue", autocomplete = "off", maxlength = 2000, @readonly = "readonly", @placeholder = "Select Date" })
+                                }
+                                <input type="hidden" id="hdnRowID" name="RowID" value="@Model[j].RowID" />
+                                <input type="hidden" id="strUpdatedvalue1" name="strUpdatedvalue1" value="@Model[j].strUpdatedValue" />
+                                <input type="hidden" value="@Model[j].intFieldID" name="intAttributeID" id="hdnAttrid" />
+                                <input type="hidden" id="intParentID" name="ParentID" value="@Model[j].intParentID" />
+                                <input type="hidden" value="@Model[j].intCaseRequirementTransID" name="hdnRequirementTransID" />
+                                <input type="hidden" value=@Model[j].bitMultiple name="bitIsMultiple" />
+
+                                <script>
+
+                                    $(document).ready(function () {
+                                         var ctrl = "strUpdatedvalue-" + @Model[j].intFieldID
+                                        $(ctrl).datepicker({
+                                            format: "dd M yyyy",
+                                            todayHighlight: true,
+                                            autoclose: true
+                                        });
+                                    })
+                                </script>
+                            </div>
+                        </div>
+                    </td>
+                }
+
+                else if (Model[j].IntControlID == 14)
+                {
+                    var ShowFile = "showfile-" + Model[j].intFieldID;
+                    <td>
+                        <div class="d-flex mr-4 align-items-center">
+
+
+                            <div>
+                                <div class="d-flex  align-items-center ml-2">
+                                    <input type="hidden" id="hdnUploadFile" name="strChildAnUploadFileName" value="@Model[j].strAnUploadFile">
+                                    <input type="hidden" id="hdnUploadFileName" name="vcrChildAnUploadedFile" value="@Model[j].strAnUploadFileName">
+                                    <a href="javascript:void(0);" class="removeRow mx-2 text-generic @ShowFile cls_ViewFiles" data-toggle="popover" data-content="@Model[j].strAnUploadFileName" data-placement="top"><i class="fa fa-eye font-15"></i></a>
+
+                                    <a href="javascript:void(0);" class="removeRow mr-2 @addInputbtn cls_clearUploadedFile" data-toggle="popover" data-content="Remove" data-placement="top" data-attr="@Model[j].intFieldID"><img src="~/Resources/Images/deleteIcon.svg" alt=""></a>
+
+                                    <a href="javascript:void(0);" class="uploadtn text-generic  @addInputbtn cls_showUploadLayout" data-caseid="@Model[j].intCaseID" data-fieldId="@Model[j].intFieldID" data-toggle="modal"><i class="fa fa-upload font-15" data-toggle="popover" data-content="Upload File" data-placement="top"></i></a>
+
+                                    <script type="text/javascript">
+                                        /*================popover Start===========*/
+                                        $(document).ready(function () {
+                                            $('[data-toggle="popover"]').popover({
+                                                trigger: 'hover'
+                                            });
+                                        });
+                                        /*================popover Start===========*/
+                                    </script>
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+                }
+
+                else if (Model[j].IntControlID == 2)
+                {
+                    <td>
+                        <div class="d-flex ">
+                            <div class="form-group mb-0 w-100">
+                                <div class="input-group input-append date" id="DateTodate">
+                                    <input type="text" id="DateTodate" value="@Model[j].strUpdatedValue" name="strOutreachvalue" readonly class="form-control Todate" placeholder="Select Checker's Due Date" data-date-format="DD/MM/YYYY">
+                                    <span class="input-group-addon add-on"><span class="glyphicon glyphicon-calendar"></span></span>
+                                </div>
+                                <input type="hidden" id="hdnRowID" name="RowID" value="@Model[j].RowID" />
+                                <input type="hidden" id="intParentID" name="ParentID" value="@Model[j].intParentID" />
+
+                                <input type="hidden" id="strUpdatedvalue1" name="strUpdatedvalue1" value="@Model[j].strUpdatedValue" />
+                                <input type="hidden" value="@Model[j].intFieldID" name="intAttributeID" id="hdnAttrid" />
+                                <input type="hidden" value=@Model[j].bitMultiple name="bitIsMultiple" />
+                                <input type="hidden" value="@Model[j].intCaseRequirementTransID" name="hdnRequirementTransID" />
+                            </div>
+                        </div>
+                    </td>
+                }
+
+                else if (Model[j].IntControlID == 5)
+                {
+
+                    var tmpClass = "unique" + Model[j].RowID;
+
+                    var selectedValues = !string.IsNullOrWhiteSpace(Model[j].strUpdatedValue)
+                    ? Model[j].strUpdatedValue.Split(',').Select(x => x.Trim()).ToArray()
+                    : Array.Empty<string>();
+
+                    <td>
+                        <div class="d-flex ">
+                            <div class="form-group mb-0 w-100">
+                                <div class="ddr">
+                                    @Html.ListBox(
+                                        "strOutreachvalue",
+                                        new MultiSelectList(Model[j].lstMaster, "AttributeID", "Values", selectedValues),
+                                        new
+                                        {
+                                            @id = Model[j].StrControlName,
+                                            Name = "strOutreachvalue",
+                                            @class = tmpClass + " bg-white Light form-control font-12 form-control-sm selectpicker pr-4 " + addInput,
+                                            @multiple = "multiple",
+                                            @data_container = "body",
+                                            @data_selected_text_format = "count > 2",
+                                            @data_style = "bg-white Light form-control font-12 form-control-sm"
+                                        })
+                                </div>
+                                <input type="hidden" id="hdnRowID" name="RowID" value="@Model[j].RowID" />
+                                <input type="hidden" id="intParentID" name="ParentID" value="@Model[j].intParentID" />
+                                <input type="hidden" value=@Model[j].bitMultiple name="bitIsMultiple" />
+                                <input type="hidden" id="strUpdatedvalue1" name="strUpdatedvalue1" value="@Model[j].strUpdatedValue" />
+                                <input type="hidden" value="@Model[j].intFieldID" name="intAttributeID" id="hdnAttrid" />
+                                <input type="hidden" id="hdnChkAdd" name="chkAdd" value="0" />
+                                <input type="hidden" value="@Model[j].intCaseRequirementTransID" name="hdnRequirementTransID" />
+                            </div>
+                        </div>
+                    </td>
+                }
+
+
+                else if (Model[j].IntControlID == 4)
+                {
+                    <td>
+                        <div class="d-flex ">
+                            <div class="form-group mb-0 w-100">
+                                @if (addInput == "disabled disabled_CSS")
+                                {
+                                    @Html.TextAreaFor(m => Model[j].strUpdatedValue, new { id = Model[j].StrControlName + "-" + Model[j].intFieldID, @class = "form-control form-control-sm font-12 textarea ", Name = "strOutreachvalue", autocomplete = "off", maxlength = 2000, Disabled = "true" })
+                                }
+                                else
+                                {
+                                    @Html.TextAreaFor(m => Model[j].strUpdatedValue, new { id = Model[j].StrControlName + "-" + Model[j].intFieldID, @class = "form-control form-control-sm font-12  textarea " + addInput, Name = "strOutreachvalue", autocomplete = "off", maxlength = 2000 })
+                                }
+
+
+                                <input type="hidden" id="hdnRowID" name="RowID" value="@Model[j].RowID" />
+                                <input type="hidden" id="intParentID" name="ParentID" value="@Model[j].intParentID" />
+                                <input type="hidden" id="strUpdatedvalue1" name="strUpdatedvalue1" value="@Model[j].strUpdatedValue" />
+                                <input type="hidden" value="@Model[j].intFieldID" name="intAttributeID" id="hdnAttrid" />
+                                <input type="hidden" value=@Model[j].bitMultiple name="bitIsMultiple" />
+                                <input type="hidden" value="@Model[j].intCaseRequirementTransID" name="hdnRequirementTransID" />
+                            </div>
+                        </div>
+                    </td>
+                }
+
+                else if (Model[j].IntControlID == 15)
+                {
+                    var tmpClass = "row" + Model[j].RowID;
+                    <td style="display:none" class="tdforControl15">
+                        <div class="d-flex">
+                            <div class="form-group mb-0 w-100">
+                                @if (Model[j].VcrFieldCaption == "Link")
+                                {
+                                    <input type="hidden" id="strUpdatedvalue12-@Model[j].intFieldID"
+                                           class="form-control form-control-sm font-12 @addInput"
+                                           name="strOutreachvalue"
+                                           autocomplete="off"
+                                           maxlength="2000"
+                                           value="@Model[j].strUpdatedValue"
+                                           readonly="readonly" />
+                                }
+                                else
+                                {
+                                    if (Model[j].intFieldID == 0)
+                                    {
+                                        <input type="hidden" id="strUpdatedvalue12-@Model[j].intFieldID"
+                                               class="form-control @tmpClass form-control-sm font-12 @addInput"
+                                               name="strOutreachvalue"
+                                               autocomplete="off"
+                                               maxlength="2000"
+                                               value="@Model[j].strUpdatedValue"
+                                               readonly="readonly" />
+                                    }
+                                    else
+                                    {
+                                        <input type="hidden" id="strUpdatedvalue12-@Model[j].intFieldID"
+                                               class="form-control @tmpClass form-control-sm font-12 @addInput"
+                                               name="strOutreachvalue"
+                                               autocomplete="off"
+                                               maxlength="2000"
+                                               value="@Model[j].strUpdatedValue" />
+                                    }
+                                }
+                                <input type="hidden" id="hdnRowID" name="RowID" value="@Model[j].RowID" />
+                                <input type="hidden" id="intParentID" name="ParentID" value="@Model[j].intParentID" />
+                                <input type="hidden" value=@Model[j].bitMultiple name="bitIsMultiple" />
+                                <input type="hidden" id="strUpdatedvalue12" name="strUpdatedvalue12" value="@Model[j].strUpdatedValue" />
+                                <input type="hidden" value="@Model[j].intFieldID" name="intAttributeID" id="hdnAttrid" />
+                                <input type="hidden" value="@Model[j].intCaseRequirementTransID" name="hdnRequirementTransID" />
+                            </div>
+                        </div>
+                    </td>
+                }
+
+                                }
+                                }
+
+                                else
+                {
+                    if (Model[j].intAttributeID == 616 || Model[j].intAttributeID == 618 || Model[j].intAttributeID == 619 || Model[j].intAttributeID == 620 || Model[j].intAttributeID == 628)
+                    {
+                        string id = "strUpdatedvalue1-" + Model[j].intFieldID;
+                        <td id="AddEntity">
+
+                            @if (Model[j].intFieldID == 628)
+                            {
+                                <div>
+
+                                    @if (Model[j].strUpdatedValue == "1")
+                                    {
+
+                                        <span id="IsEnabled_@lstgetDistinctRowNo[i]" class="Bold bg-success rounded px-2 py-1 statusBg Togglecheckbox cls_funtoggleChange" value="1">Active</span>
+                                    }
+                                    else
+                                    {
+
+                                        <span id="IsEnabled_@lstgetDistinctRowNo[i]" class="Bold  bg-warning  statusBg rounded px-2 py-1 Togglecheckbox cls_funtoggleChange" value="0">InActive</span>
+                                    }
+                                </div>
+                                <input type="hidden" id="hdnRowID" name="RowID" value="@Model[j].RowID" />
+                                <input type="hidden" id="strUpdatedvalue1" name="strUpdatedvalue1" value="@Model[j].strUpdatedValue" />
+                                <input type="hidden" value="@Model[j].intFieldID" name="intAttributeID" id="hdnAttrid" />
+                                <input type="hidden" id="intParentID" name="ParentID" value="@Model[j].intParentID" />
+                                <input type="hidden" value="@Model[j].intCaseRequirementTransID" name="hdnRequirementTransID" />
+                                <input type="hidden" value=@Model[j].bitMultiple name="bitIsMultiple" />
+
+                            }
+                            else
+                            {
+                                var maxLength = 30;
+                                var rowdata = @Model[j].strUpdatedValue.ToString();
+                                var displayText = @Model[j].strUpdatedValue.ToString().Length > maxLength ? @Model[j].strUpdatedValue.ToString().Substring(0, maxLength) + ".." : @Model[j].strUpdatedValue.ToString();
+
+                                <span id=@id data-toggle="popover" triger="hover" data-content="@Model[j].strUpdatedValue.ToString()">@displayText</span>
+
+
+                                <input type="hidden" id="hdnRowID" name="RowID" value="@Model[j].RowID" />
+                                <input type="hidden" id="strUpdatedvalue1" name="strUpdatedvalue1" value="@Model[j].strUpdatedValue" />
+                                <input type="hidden" value="@Model[j].intFieldID" name="intAttributeID" id="hdnAttrid" />
+                                <input type="hidden" id="intParentID" name="ParentID" value="@Model[j].intParentID" />
+                                <input type="hidden" value="@Model[j].intCaseRequirementTransID" name="hdnRequirementTransID" />
+                                <input type="hidden" value=@Model[j].bitMultiple name="bitIsMultiple" />
+                            }
+
+                        </td>
+
+                    }
+
+                    if (Model[j].IntControlID == 13)
+                    {
+                        <input type="hidden" value="@Model[j].intFieldID" name="intAttributeID" />
+                        <input type="hidden" id="strUpdatedvalue1" name="strUpdatedvalue1" value="@Model[j].strUpdatedValue" />
+                        <input type="hidden" id="hdnRowID" name="RowID" value="@Model[j].RowID" />
+                        <input type="hidden" id="intParentID" name="ParentID" value="@Model[j].intParentID" />
+                        <input type="hidden" value="@Model[j].bitMultiple" name="bitIsMultiple" />
+
+                    }
+
+                }
+                                }
+                                if (Model[j].intSectionID == 5)
+                {
+                    if (Model[j].intSectionID == 4 && Model[j].RowID == lstgetDistinctRowNo[i] && Model[j].intFieldID != 116 && Model[j].intFieldID != 117 && Model[j].intFieldID != 118 && Model[j].intFieldID != 119 && Model[j].intFieldID != 120)
+                    {
+                        if (Model[j].IntControlID == 13)
+                        {
+                            <td>
+                                <div class="d-flex ">
+                                    <div class="form-group mb-0 w-100">
+                                        @Model[j].strUpdatedValue
+                                        <label class="d-block small mt-1 part_due_sml">@Model[j].strPresentValue</label>
+                                    </div>
+                                </div>
+                            </td>
+                        }
+                        if (Model[j].IntControlID == 3)
+                        {
+                            <td>
+                                <div class="d-flex ">
+                                    <div class="form-group mb-0 w-100">
+                                        @Html.DropDownListFor(m => Model[j].strUpdatedValue, new SelectList(Model[j].lstMaster, "AttributeID", "Values", Model[j].strUpdatedValue), "-Please select-", new { @id = Model[j].StrControlName, Name = "strUpdatedvalue1", @class = "form-control font-12 form-control-sm selectArrow changeValuedrp pr-4  " + addInput, disabled = "true" })
+                                        <label class="d-block small mt-1 part_due_sml">@Model[j].strPresentValue</label>
+                                    </div>
+                                </div>
+                            </td>
+                        }
+
+                    }
+
+                    if (Model[j].intSectionID == 5 && Model[j].IntControlID == 1 && Model[j].VcrFieldCaption == "Updated Value" && Model[j].RowID == lstgetDistinctRowNo[i])
+                    {
+                        <td>
+                            <input type="text" class="form-control" name="strUpdatedValue" placeholder="%" style="width:40px;" value="@Model[j].strUpdatedValue" autocomplete="off" />
+                            <input type="hidden" id="hdnRowID" name="RowID" value=@lstgetDistinctRowNo[i] />
+                            <input type="hidden" id="intParentID" name="ParentID" value="@Model[j].intParentID" />
+                            <input type="hidden" id="hdnAttrID" name="AttrID" value="savedValue[i].intFieldID " />
+                            <input type="hidden" value="@Model[j].bitMultiple" name="bitIsMultiple" />
+                            <input type="hidden" value="@Model[j].intCaseRequirementTransID" name="hdnRequirementTransID" />
+                        </td>
+                    }
+                }
+
+
+                                }
+
+
+
+                @if (Model[i].isFieldUpdateOnly == false)
+                {
+
+                    <td>
+                        <a data-toggle="modal" id="btnDetails" class="removeRow mr-2  text-generic  partyMaster @addInputbtn cls_ShowPartyDetails" data-val="@lstgetDistinctRowNo[i]"><i data-toggle="popover" data-content="View Details" data-placement="top" data-original-title="" title="" class="fa fa-eye font-15"></i></a>
+                        <a href="javascript:void(0);" id="@lstgetDistinctRowNo[i]" data-toggle="popover" data-custom-class="delete_hover" data-content="Delete Record" data-placement="top" data-original-title="" title="" class="removeRow mr-2 @addInputbtn deletenewaddrow"><img src="@Url.Content("images/deleteIcon.svg")" alt=""></a>
+                    </td>
+
+                }
+
+            </tr>
+                        }
+        </tbody>
+    </table>
+</div>
+// <div class="modal modal_outer fade" id="detailsModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel2" data-backdrop="static">
+// </div>
+
+// <div class="modal modal_outer right_modal  fade w_50" id="AddDetailsModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel2">
+// </div>
+
+// <div class="modal modal_outer right_modal  fade w_50" id="EditPartyDetailsModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel2">
+// </div>
+
+
+<script>
+     var bitReadOnly = ('@ViewBag.bitReadOnly' == 'True');
+
+    function RemoveItemFromDropDown(deletedParty) {
+         $('select.associateParties').each(function () {
+             $(this).children('option').each(function () {
+                 if ($(this).text() == deletedParty) {
+                     $(this).remove();
+                 }
+             });
+         });
+     }
+
+     $('#txtSearch').on('keyup', function (event) {
+         if (bitReadOnly) {
+             searchReadOnly();
+         } else {
+             search();
+         }
+     });
+
+     function search() {
+         var input = $("#txtSearch").val().toLowerCase();
+         $('#tblParty tbody tr').each(function () {
+             var foundRecord = false;
+
+             $(this).find("td").each(function () {
+                 var UpdatedValue;
+                 if ($(this).find("[name='strUpdatedvalue1']").is('select')) {
+                     var ctr = $(this).find("[name='strUpdatedvalue1']").attr("id");
+                     var selectedId = $(this).find("[name='strUpdatedvalue1']").val();
+                     $("#" + ctr + " > option").each(function () {
+                         if (selectedId == this.value) {
+                             UpdatedValue = this.text.trim().toLowerCase();
+                         }
+                     });
+                 }
+                 else if ($(this).find("[name='strUpdatedvalue1']").is('input')) {
+                     UpdatedValue = $(this).find("[name='strUpdatedvalue1']").val();
+                 }
+
+                 if ($(this).find("[name='strUpdatedvalue12']").is('select')) {
+                     UpdatedValue = $(this).find(".multiselect-selected-text").parent().attr("title");
+                 }
+
+                 if (UpdatedValue != undefined) {
+                     if (UpdatedValue.trim().toLowerCase().indexOf(input) != -1) {
+                         foundRecord = true;
+                     }
+                 }
+             });
+
+             if (!foundRecord)
+                 $(this).css("display", "none");
+             else
+                 $(this).css("display", "table-row");
+         });
+     }
+
+     function searchReadOnly() {
+         var input = $("#txtSearch").val().toLowerCase();
+         $('#tblParty tbody tr').each(function () {
+             var foundRecord = false;
+             $(this).find("td").each(function () {
+                 var UpdatedValue;
+                 var selectedId = $(this).find(".view_mode").text();
+                 if (selectedId.trim().toLowerCase().indexOf(input) != -1) {
+                     foundRecord = true;
+                 }
+             });
+
+             if (!foundRecord)
+                 $(this).css("display", "none");
+             else
+                 $(this).css("display", "table-row");
+         });
+     }
+
+
+     $(document).on('click', ".cls_DeleteParty", function (e) {
+         DeleteParty(this);
+     });
+
+</script>
+}
